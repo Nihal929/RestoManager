@@ -1,0 +1,319 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}RestoManager{% endblock %}</title>
+
+    <style>
+        :root {
+            --ink: #241c19;
+            --muted: #81766f;
+            --cream: #f8f5f0;
+            --paper: #fff;
+            --accent: #ed3d20;
+            --accent-dark: #ce2e16;
+            --line: #eee7df;
+            --sidebar: #211a18;
+            --green: #26835b;
+            --shadow: 0 12px 35px rgba(43,28,19,.055);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--cream);
+            color: var(--ink);
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+        }
+
+        a { text-decoration: none; }
+
+        .sidebar {
+            position: fixed;
+            inset: 0 auto 0 0;
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
+            width: 245px;
+            padding: 27px 18px 20px;
+            color: white;
+            background: var(--sidebar);
+            overflow-y: auto;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 8px 30px;
+            color: white;
+        }
+
+        .brand-mark {
+            display: grid;
+            place-items: center;
+            width: 43px;
+            height: 43px;
+            flex-shrink: 0;
+            border-radius: 14px;
+            background: var(--accent);
+            font-size: 22px;
+            font-weight: 800;
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-size: 19px;
+            letter-spacing: -.7px;
+        }
+
+        .brand p {
+            margin: 4px 0 0;
+            color: #b9aaa2;
+            font-size: 11px;
+        }
+
+        .nav-label {
+            padding: 14px 10px 9px;
+            color: #a99b94;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .nav-group {
+            display: grid;
+            gap: 3px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 13px;
+            border-radius: 10px;
+            color: #d5c9c3;
+            font-size: 13px;
+            transition: .2s ease;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: white;
+            background: var(--accent);
+        }
+
+        .nav-icon {
+            width: 20px;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding: 17px;
+            border: 1px solid #51413a;
+            border-radius: 14px;
+            background: #302521;
+        }
+
+        .sidebar-bottom strong {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+        }
+
+        .sidebar-bottom p {
+            margin: 0;
+            color: #c8b8af;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .main {
+            min-height: 100vh;
+            margin-left: 245px;
+        }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 4;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            min-height: 76px;
+            padding: 15px 36px;
+            border-bottom: 1px solid var(--line);
+            background: rgba(248,245,240,.94);
+            backdrop-filter: blur(14px);
+        }
+
+        .breadcrumb {
+            margin: 0 0 5px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .topbar h2 {
+            margin: 0;
+            font-size: 18px;
+            letter-spacing: -.4px;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .date-chip {
+            padding: 10px 12px;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            background: white;
+            color: var(--muted);
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        .admin-link {
+            padding: 11px 15px;
+            border-radius: 9px;
+            background: var(--ink);
+            color: white;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .content {
+            width: 100%;
+            max-width: 1500px;
+            margin: auto;
+            padding: 30px 36px 35px;
+        }
+
+        @media (max-width: 1100px) {
+            .content { padding: 25px 22px; }
+            .topbar { padding: 15px 22px; }
+        }
+
+        @media (max-width: 760px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                padding: 15px;
+            }
+
+            .brand { padding: 0 5px 15px; }
+
+            .nav-label { padding-top: 10px; }
+
+            .nav-group {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .sidebar-bottom { display: none; }
+
+            .main { margin-left: 0; }
+
+            .topbar {
+                position: relative;
+                align-items: flex-start;
+                flex-direction: column;
+                padding: 18px;
+            }
+
+            .top-actions {
+                flex-wrap: wrap;
+            }
+
+            .content { padding: 20px 14px; }
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+<div class="app">
+
+    <aside class="sidebar">
+        <a href="{% url 'home' %}" class="brand">
+            <div class="brand-mark">R</div>
+            <div>
+                <h1>RestoManager</h1>
+                <p>Restaurant workspace</p>
+            </div>
+        </a>
+
+        <div class="nav-label">Workspace</div>
+        <nav class="nav-group">
+            <a class="nav-link" href="{% url 'home' %}">
+                <span class="nav-icon">⌂</span> Dashboard
+            </a>
+            <a class="nav-link" href="{% url 'menu_list' %}">
+                <span class="nav-icon">☷</span> Menu
+            </a>
+            <a class="nav-link" href="{% url 'order_list' %}">
+                <span class="nav-icon">▤</span> Orders
+            </a>
+            <a class="nav-link" href="{% url 'table_list' %}">
+                <span class="nav-icon">▦</span> Dining Tables
+            </a>
+            <a class="nav-link {% if request.resolver_match.url_name == 'reservation_list' %}active{% endif %}"
+               href="{% url 'reservation_list' %}">
+                <span class="nav-icon">▣</span> Reservations
+            </a>
+            <a class="nav-link {% if request.resolver_match.url_name == 'earnings' %}active{% endif %}"
+               href="{% url 'earnings' %}">
+                <span class="nav-icon">₹</span> Earnings
+            </a>
+        </nav>
+
+        <div class="nav-label">Administration</div>
+        <nav class="nav-group">
+            <a class="nav-link {% if request.resolver_match.url_name == 'category_list' %}active{% endif %}"
+               href="{% url 'category_list' %}">
+                <span class="nav-icon">◈</span> Categories
+            </a>
+            <a class="nav-link" href="/admin/">
+                <span class="nav-icon">⚙</span> Admin Panel
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <strong>Restaurant workspace</strong>
+            <p>Manage bookings, tables, orders and your daily restaurant operations.</p>
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div>
+                <p class="breadcrumb">
+                    Workspace / {% block breadcrumb %}Dashboard{% endblock %}
+                </p>
+                <h2>{% block page_heading %}Restaurant Dashboard{% endblock %}</h2>
+            </div>
+
+            <div class="top-actions">
+                <div class="date-chip">{% now "d M Y" %}</div>
+                <a class="admin-link" href="/admin/">Admin Panel ↗</a>
+            </div>
+        </header>
+
+        <div class="content">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+</div>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

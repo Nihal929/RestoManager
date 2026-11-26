@@ -1,0 +1,424 @@
+{% extends "restaurant/base.html" %}
+
+{% block title %}Food Categories | RestoManager{% endblock %}
+{% block breadcrumb %}Categories{% endblock %}
+{% block page_heading %}Food Categories{% endblock %}
+
+{% block extra_css %}
+<style>
+    .category-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+        flex-wrap: wrap;
+        margin-bottom: 27px;
+    }
+
+    .category-heading h1 {
+        margin: 0;
+        font-size: clamp(25px, 3vw, 32px);
+        font-weight: 800;
+        letter-spacing: -1.1px;
+    }
+
+    .category-heading p {
+        margin: 8px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    .category-btn {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 9px;
+        padding: 12px 17px;
+        border: 1px solid var(--accent);
+        border-radius: 10px;
+        background: var(--accent);
+        color: white;
+        font-size: 12px;
+        font-weight: 750;
+        box-shadow: 0 6px 15px rgba(237, 61, 32, .16);
+        transition: .2s ease;
+    }
+
+    .category-btn:hover {
+        background: var(--accent-dark);
+        border-color: var(--accent-dark);
+        color: white;
+        transform: translateY(-1px);
+    }
+
+    .category-stats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 26px;
+    }
+
+    .category-stat {
+        padding: 21px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--paper);
+        box-shadow: var(--shadow);
+    }
+
+    .category-stat-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .category-stat-label {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 650;
+    }
+
+    .category-stat-icon {
+        display: grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        background: #fff0e9;
+        color: var(--accent);
+        font-size: 18px;
+    }
+
+    .category-stat h2 {
+        margin: 16px 0 0;
+        font-size: 32px;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -1px;
+    }
+
+    .category-stat small {
+        display: block;
+        margin-top: 9px;
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    .category-panel {
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--paper);
+        box-shadow: var(--shadow);
+    }
+
+    .category-panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 22px 23px;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .category-panel-header h2 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 800;
+        letter-spacing: -.35px;
+    }
+
+    .category-panel-header p {
+        margin: 5px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .category-count {
+        display: inline-flex;
+        align-items: center;
+        padding: 7px 10px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--cream);
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .category-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .category-table {
+        width: 100%;
+        min-width: 640px;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    .category-table thead {
+        background: #faf7f3;
+    }
+
+    .category-table th {
+        padding: 14px 15px;
+        color: #81766f;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: .65px;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .category-table td {
+        padding: 16px 15px;
+        border-bottom: 1px solid #f1ece6;
+        color: #514640;
+        font-size: 12px;
+        vertical-align: middle;
+    }
+
+    .category-table tbody tr:hover {
+        background: #fdfaf7;
+    }
+
+    .category-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .category-name {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .category-avatar {
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        flex-shrink: 0;
+        border-radius: 11px;
+        background: #f9e9df;
+        color: #ad4c2a;
+        font-size: 13px;
+        font-weight: 800;
+    }
+
+    .category-name strong {
+        display: block;
+        color: var(--ink);
+        font-size: 13px;
+    }
+
+    .category-name small {
+        display: block;
+        margin-top: 4px;
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    .dish-count {
+        display: inline-block;
+        padding: 6px 10px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: #faf7f3;
+        color: var(--ink);
+        font-size: 11px;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .category-actions {
+        display: flex;
+        gap: 6px;
+        white-space: nowrap;
+    }
+
+    .action-btn {
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-size: 11px;
+        font-weight: 750;
+        transition: .2s ease;
+    }
+
+    .action-edit {
+        background: var(--ink);
+        color: white;
+    }
+
+    .action-edit:hover {
+        background: var(--accent);
+        color: white;
+    }
+
+    .action-delete {
+        border: 1px solid #f0caca;
+        background: #fff5f5;
+        color: #b3352c;
+    }
+
+    .action-delete:hover {
+        background: #ffe7e7;
+        color: #a52b2b;
+    }
+
+    .category-empty {
+        padding: 55px 20px !important;
+        text-align: center;
+    }
+
+    .category-empty-icon {
+        display: grid;
+        place-items: center;
+        width: 60px;
+        height: 60px;
+        margin: 0 auto 16px;
+        border-radius: 18px;
+        background: #fff0e9;
+        color: var(--accent);
+        font-size: 25px;
+    }
+
+    .category-empty strong {
+        display: block;
+        color: var(--ink);
+        font-size: 16px;
+    }
+
+    .category-empty p {
+        margin: 8px 0 20px;
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    @media (max-width: 600px) {
+        .category-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .category-btn {
+            width: 100%;
+        }
+
+        .category-stats {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="category-page">
+
+    <div class="category-header">
+        <div class="category-heading">
+            <h1>Food Categories</h1>
+            <p>Organize your menu into starters, main courses, beverages, desserts and more.</p>
+        </div>
+
+        <a href="{% url 'add_category' %}" class="category-btn">
+            <span>+</span> New Category
+        </a>
+    </div>
+
+    <div class="category-stats">
+        <div class="category-stat">
+            <div class="category-stat-top">
+                <span class="category-stat-label">Total Categories</span>
+                <span class="category-stat-icon">◈</span>
+            </div>
+            <h2>{{ total_categories|default:0 }}</h2>
+            <small>Menu sections in your restaurant</small>
+        </div>
+
+        <div class="category-stat">
+            <div class="category-stat-top">
+                <span class="category-stat-label">Total Dishes</span>
+                <span class="category-stat-icon">🍽</span>
+            </div>
+            <h2>{{ total_menu_items|default:0 }}</h2>
+            <small>Dishes across all categories</small>
+        </div>
+    </div>
+
+    <section class="category-panel">
+        <div class="category-panel-header">
+            <div>
+                <h2>All Categories</h2>
+                <p>A category that still contains dishes cannot be deleted.</p>
+            </div>
+
+            <span class="category-count">
+                {{ total_categories|default:0 }} categories
+            </span>
+        </div>
+
+        <div class="category-table-wrap">
+            <table class="category-table">
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Dishes</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for category in categories %}
+                    <tr>
+                        <td>
+                            <div class="category-name">
+                                <div class="category-avatar">
+                                    {{ category.name|first|upper }}
+                                </div>
+                                <div>
+                                    <strong>{{ category.name }}</strong>
+                                    <small>{{ category.description|default:"No description" }}</small>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td>
+                            <span class="dish-count">
+                                {{ category.item_count }} dish{{ category.item_count|pluralize:"es" }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="category-actions">
+                                <a href="{% url 'edit_category' category.id %}" class="action-btn action-edit">
+                                    Edit
+                                </a>
+                                <a href="{% url 'delete_category' category.id %}" class="action-btn action-delete">
+                                    Delete
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" class="category-empty">
+                            <div class="category-empty-icon">◈</div>
+                            <strong>No categories yet</strong>
+                            <p>Create your first category, then add dishes to it from the Menu page.</p>
+                            <a href="{% url 'add_category' %}" class="category-btn">
+                                + Create First Category
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</div>
+{% endblock %}

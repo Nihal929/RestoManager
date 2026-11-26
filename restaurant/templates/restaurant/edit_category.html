@@ -1,0 +1,174 @@
+{% extends "restaurant/base.html" %}
+
+{% block title %}Edit Category | RestoManager{% endblock %}
+{% block breadcrumb %}Categories{% endblock %}
+{% block page_heading %}Edit Category{% endblock %}
+
+{% block extra_css %}
+<style>
+    .category-form-card {
+        max-width: 640px;
+        padding: 28px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--paper);
+        box-shadow: var(--shadow);
+    }
+
+    .category-form-card h1 {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -.6px;
+    }
+
+    .category-form-card > p {
+        margin: 8px 0 24px;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .category-error {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        margin-bottom: 20px;
+        padding: 13px 15px;
+        border: 1px solid #f0caca;
+        border-radius: 10px;
+        background: #fff5f5;
+        color: #a52b2b;
+        font-size: 12px;
+        font-weight: 650;
+        line-height: 1.6;
+    }
+
+    .category-field {
+        margin-bottom: 19px;
+    }
+
+    .category-field label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--ink);
+        font-size: 12px;
+        font-weight: 750;
+    }
+
+    .category-field input,
+    .category-field textarea {
+        width: 100%;
+        padding: 12px 13px;
+        border: 1px solid #e6ded6;
+        border-radius: 10px;
+        outline: none;
+        background: white;
+        color: var(--ink);
+        font-family: inherit;
+        font-size: 13px;
+    }
+
+    .category-field textarea {
+        min-height: 96px;
+        resize: vertical;
+    }
+
+    .category-field input:focus,
+    .category-field textarea:focus {
+        border-color: var(--accent);
+    }
+
+    .category-field small {
+        display: block;
+        margin-top: 7px;
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    .category-form-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 26px;
+    }
+
+    .category-save-btn {
+        padding: 12px 19px;
+        border: 1px solid var(--accent);
+        border-radius: 10px;
+        background: var(--accent);
+        color: white;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 750;
+        cursor: pointer;
+        transition: .2s ease;
+    }
+
+    .category-save-btn:hover {
+        background: var(--accent-dark);
+        border-color: var(--accent-dark);
+    }
+
+    .category-cancel-btn {
+        padding: 12px 19px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: white;
+        color: var(--ink);
+        font-size: 12px;
+        font-weight: 750;
+        transition: .2s ease;
+    }
+
+    .category-cancel-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="category-form-card">
+    <h1>Edit category</h1>
+    <p>Update the name or description of <strong>{{ category.name }}</strong>. Dishes inside it are not affected.</p>
+
+    {% if error %}
+    <div class="category-error">
+        <span>⚠</span>
+        <span>{{ error }}</span>
+    </div>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="category-field">
+            <label for="name">Category name *</label>
+            <input
+                type="text"
+                id="name"
+                name="name"
+                value="{{ form_data.name|default:category.name }}"
+                required
+            >
+            <small>Names must be unique — two categories cannot share a name.</small>
+        </div>
+
+        <div class="category-field">
+            <label for="description">Description (optional)</label>
+            <textarea
+                id="description"
+                name="description"
+                placeholder="A short note about this category..."
+            >{{ form_data.description|default:category.description }}</textarea>
+        </div>
+
+        <div class="category-form-actions">
+            <button type="submit" class="category-save-btn">Save Changes</button>
+            <a href="{% url 'category_list' %}" class="category-cancel-btn">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

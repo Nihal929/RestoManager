@@ -1,0 +1,842 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice #{{ order.id }} | RestoManager</title>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+        :root {
+            --bg: #111210;
+            --panel: #1c1d19;
+            --panel-light: #24251f;
+            --border: #34352d;
+            --text: #f5f1e9;
+            --muted: #a09f93;
+            --accent: #ed4b2b;
+            --cream: #f0d2a7;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 42px 18px;
+            min-height: 100vh;
+            background:
+                radial-gradient(ellipse at top, #282019 0%, transparent 45%),
+                var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', Arial, sans-serif;
+        }
+
+        .page {
+            max-width: 920px;
+            margin: 0 auto;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 23px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            color: #c9c4b8;
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .back-link:hover { color: #ff795e; }
+
+        .top-label {
+            color: #929186;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.8px;
+            text-transform: uppercase;
+        }
+
+        .receipt {
+            overflow: hidden;
+            padding: 42px;
+            border: 1px solid #3a3a31;
+            border-radius: 22px;
+            background: var(--panel);
+            box-shadow: 0 25px 80px #00000035;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 24px;
+            padding-bottom: 30px;
+            border-bottom: 1px dashed #45453a;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .brand-icon {
+            display: grid;
+            place-items: center;
+            width: 58px;
+            height: 58px;
+            flex-shrink: 0;
+            border-radius: 17px;
+            background: linear-gradient(145deg, #ff6241, #c9361e);
+            box-shadow: 0 8px 25px #ed4b2b25;
+            color: white;
+            font-size: 27px;
+        }
+
+        .brand-name {
+            margin: 0 0 5px;
+            font-family: 'Manrope', sans-serif;
+            font-size: 27px;
+            font-weight: 800;
+            letter-spacing: -1.1px;
+        }
+
+        .brand-subtitle {
+            margin: 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .invoice-meta {
+            min-width: 145px;
+            text-align: right;
+        }
+
+        .invoice-label {
+            margin-bottom: 8px;
+            color: #ff795e;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .invoice-number {
+            margin-bottom: 8px;
+            font-family: 'Manrope', sans-serif;
+            font-size: 25px;
+            font-weight: 800;
+        }
+
+        .muted {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .invoice-meta p { margin: 5px 0; }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 8px;
+            padding: 7px 11px;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .status::before {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+            content: "";
+        }
+
+        .status-pending {
+            border-color: #665027;
+            background: #382d1c;
+            color: #edc16f;
+        }
+
+        .status-preparing {
+            border-color: #354a63;
+            background: #222e3d;
+            color: #91bfff;
+        }
+
+        .status-served {
+            border-color: #4b3c67;
+            background: #30263f;
+            color: #c5a4ff;
+        }
+
+        .status-completed {
+            border-color: #31553b;
+            background: #223329;
+            color: #8ed6a0;
+        }
+
+        .status-cancelled {
+            border-color: #61362e;
+            background: #3b2521;
+            color: #ff9a8a;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin: 28px 0 34px;
+        }
+
+        .detail-card {
+            padding: 20px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: var(--panel-light);
+        }
+
+        .detail-label {
+            margin-bottom: 10px;
+            color: #a09f93;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .detail-value {
+            color: #f5f1e9;
+            font-size: 15px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .detail-icon {
+            display: inline-grid;
+            place-items: center;
+            width: 29px;
+            height: 29px;
+            margin-right: 8px;
+            border-radius: 9px;
+            background: #ed4b2b1c;
+            color: #ff795e;
+            vertical-align: middle;
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 0 0 16px;
+        }
+
+        .section-heading h2 {
+            margin: 0;
+            font-family: 'Manrope', sans-serif;
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: -.4px;
+        }
+
+        .section-note {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            padding: 15px 14px;
+            border-bottom: 1px solid var(--border);
+            background: #25261f;
+            color: #a6a496;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-align: left;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 17px 14px;
+            border-bottom: 1px solid #32332b;
+            color: #eee9df;
+            font-size: 12px;
+        }
+
+        tbody tr:last-child td { border-bottom: none; }
+
+        tbody tr:hover { background: #22231e; }
+
+        .item-cell {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 160px;
+        }
+
+        .item-icon {
+            display: grid;
+            place-items: center;
+            width: 35px;
+            height: 35px;
+            flex-shrink: 0;
+            border: 1px solid #4a3929;
+            border-radius: 10px;
+            background: #30261e;
+            color: #e9bb84;
+            font-size: 16px;
+        }
+
+        .item-name {
+            font-weight: 700;
+            line-height: 1.5;
+        }
+
+        .right {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .quantity { text-align: center; }
+
+        .price { color: #d5cbb8; }
+
+        .line-total {
+            color: var(--cream);
+            font-weight: 800;
+        }
+
+        .empty {
+            padding: 25px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        .totals {
+            width: 100%;
+            max-width: 370px;
+            margin: 25px 0 0 auto;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 10px 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .total-row strong {
+            color: #e6e0d4;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .grand-total {
+            align-items: center;
+            margin-top: 9px;
+            padding: 20px 0 0;
+            border-top: 1px dashed #555044;
+            color: var(--text);
+            font-size: 15px;
+        }
+
+        .grand-total span:first-child {
+            font-family: 'Manrope', sans-serif;
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .grand-total strong {
+            color: #ff795e;
+            font-family: 'Manrope', sans-serif;
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -.8px;
+        }
+
+        .thanks {
+            margin-top: 36px;
+            padding: 27px 15px 0;
+            border-top: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .thanks-icon {
+            display: grid;
+            place-items: center;
+            width: 42px;
+            height: 42px;
+            margin: 0 auto 13px;
+            border: 1px solid #4b3827;
+            border-radius: 14px;
+            background: #30251e;
+            color: #f0c18c;
+            font-size: 19px;
+        }
+
+        .thanks strong {
+            display: block;
+            margin-bottom: 8px;
+            font-family: 'Manrope', sans-serif;
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .thanks p {
+            margin: 5px 0;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 11px;
+            flex-wrap: wrap;
+            margin-top: 28px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 45px;
+            padding: 12px 18px;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            background: var(--accent);
+            color: white;
+            font-size: 12px;
+            font-weight: 800;
+            text-decoration: none;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            background: #ff6241;
+        }
+
+        .btn-secondary {
+            border-color: #414137;
+            background: #25261f;
+            color: #e9e2d6;
+        }
+
+        .btn-secondary:hover { background: #303129; }
+
+        .receipt-footer {
+            margin-top: 23px;
+            color: #737469;
+            font-size: 10px;
+            text-align: center;
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 18px 9px; }
+
+            .topbar { padding: 0 5px; }
+
+            .top-label { font-size: 9px; }
+
+            .receipt {
+                padding: 23px 15px;
+                border-radius: 16px;
+            }
+
+            .header { gap: 22px; }
+
+            .brand { gap: 10px; }
+
+            .brand-icon {
+                width: 43px;
+                height: 43px;
+                border-radius: 12px;
+                font-size: 21px;
+            }
+
+            .brand-name { font-size: 20px; }
+
+            .brand-subtitle { font-size: 11px; }
+
+            .invoice-meta { min-width: 110px; }
+
+            .invoice-number { font-size: 21px; }
+
+            .muted { font-size: 11px; }
+
+            .details-grid {
+                grid-template-columns: 1fr;
+                gap: 10px;
+                margin: 21px 0 28px;
+            }
+
+            .detail-card { padding: 16px; }
+
+            .section-heading h2 { font-size: 16px; }
+
+            .section-note { font-size: 10px; }
+
+            table { min-width: 490px; }
+
+            th, td { padding: 13px 10px; }
+
+            .grand-total strong { font-size: 22px; }
+
+            .actions { flex-direction: column; }
+
+            .actions .btn { width: 100%; }
+
+            .receipt-footer { line-height: 1.8; }
+        }
+
+        .payment-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 0 0 18px;
+            padding: 16px 18px;
+            border: 1px dashed #cbd5e1;
+            border-radius: 14px;
+            background: #f8fafc;
+        }
+
+        .payment-box select {
+            padding: 9px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font: inherit;
+            background: #ffffff;
+        }
+
+        @media print {
+            .payment-box { display: none !important; }
+            @page {
+                size: auto;
+                margin: 12mm;
+            }
+
+            :root {
+                --text: #171717;
+                --muted: #555;
+                --border: #dedede;
+            }
+
+            body {
+                padding: 0;
+                background: #fff !important;
+                color: #171717 !important;
+                font-family: Arial, Helvetica, sans-serif;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .page { max-width: none; }
+
+            .topbar,
+            .actions,
+            .receipt-footer {
+                display: none !important;
+            }
+
+            .receipt {
+                max-width: none;
+                padding: 0;
+                border: none;
+                border-radius: 0;
+                background: #fff !important;
+                box-shadow: none;
+                color: #171717 !important;
+            }
+
+            .header {
+                border-bottom: 1px dashed #ccc;
+            }
+
+            .brand-name,
+            .invoice-number,
+            .detail-value,
+            .section-heading h2,
+            .thanks strong {
+                color: #171717 !important;
+            }
+
+            .brand-icon {
+                border: 1px solid #ddd;
+                background: #f3f3f3 !important;
+                box-shadow: none;
+                color: #222;
+            }
+
+            .detail-card {
+                border-color: #ddd;
+                background: #fff !important;
+            }
+
+            .detail-label,
+            .muted,
+            .thanks p,
+            .section-note {
+                color: #555 !important;
+            }
+
+            .table-wrap {
+                border-color: #ddd;
+            }
+
+            th {
+                border-color: #ddd;
+                background: #f1f1f1 !important;
+                color: #333 !important;
+            }
+
+            td {
+                border-color: #ddd;
+                color: #222 !important;
+            }
+
+            .item-icon {
+                border-color: #ddd;
+                background: #f5f5f5 !important;
+                color: #333;
+            }
+
+            .line-total,
+            .total-row strong,
+            .grand-total strong {
+                color: #171717 !important;
+            }
+
+            .total-row {
+                color: #555 !important;
+            }
+
+            .grand-total {
+                border-top: 1px dashed #aaa;
+            }
+
+            .thanks {
+                border-top-color: #ddd;
+            }
+
+            .thanks-icon {
+                border-color: #ddd;
+                background: #f4f4f4 !important;
+                color: #333;
+            }
+
+            .status {
+                border: 1px solid #bbb;
+                background: #f5f5f5 !important;
+                color: #222 !important;
+            }
+
+            .status::before { background: #555; }
+
+            tr {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="page">
+
+    <div class="topbar">
+        <a class="back-link" href="{% url 'order_list' %}">
+            ← Back to Orders
+        </a>
+        <span class="top-label">Restaurant POS / Invoice</span>
+    </div>
+
+    <main class="receipt">
+
+        <header class="header">
+            <div class="brand">
+                <div class="brand-icon">✳</div>
+                <div>
+                    <h1 class="brand-name">RestoManager</h1>
+                    <p class="brand-subtitle">Restaurant Invoice</p>
+                </div>
+            </div>
+
+            <div class="invoice-meta">
+                <div class="invoice-label">Invoice</div>
+                <div class="invoice-number">#{{ order.id }}</div>
+                <p class="muted">{{ order.created_at|date:"d M Y" }}</p>
+                <p class="muted">{{ order.created_at|date:"h:i A" }}</p>
+                <span class="status status-{{ order.status }}">
+                    {{ order.get_status_display }}
+                </span>
+                <p class="muted">Payment: {{ order.get_payment_method_display }}</p>
+            </div>
+        </header>
+
+        <section class="details-grid">
+            <div class="detail-card">
+                <div class="detail-label">Customer details</div>
+                <div class="detail-value">
+                    <span class="detail-icon">♙</span>
+                    {{ order.customer_name|default:"Walk-in Customer" }}
+                </div>
+            </div>
+
+            <div class="detail-card">
+                <div class="detail-label">Dining information</div>
+                <div class="detail-value">
+                    <span class="detail-icon">▦</span>
+                    {% if order.table %}
+                        Table {{ order.table.table_number }}
+                    {% else %}
+                        Takeaway
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div class="section-heading">
+                <h2>Order summary</h2>
+                <span class="section-note">Invoice #{{ order.id }}</span>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Item description</th>
+                            <th class="right">Unit price</th>
+                            <th class="quantity">Qty</th>
+                            <th class="right">Amount</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in order.items.all %}
+                        <tr>
+                            <td>
+                                <div class="item-cell">
+                                    <span class="item-icon">♨</span>
+                                    <span class="item-name">
+                                        {{ item.menu_item.name }}
+                                    </span>
+                                </div>
+                            </td>
+
+                            <td class="right price">
+                                ₹{{ item.unit_price|floatformat:2 }}
+                            </td>
+
+                            <td class="quantity">
+                                {{ item.quantity }}
+                            </td>
+
+                            <td class="right line-total">
+                                ₹{{ item.line_total|floatformat:2 }}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="empty">
+                                No items in this order.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="totals">
+            <div class="total-row">
+                <span>Items subtotal</span>
+                <strong>₹{{ order.total_amount|floatformat:2 }}</strong>
+            </div>
+
+            <div class="total-row grand-total">
+                <span>Total bill</span>
+                <strong>₹{{ order.total_amount|floatformat:2 }}</strong>
+            </div>
+        </section>
+
+        <section class="thanks">
+            <div class="thanks-icon">♥</div>
+            <strong>Thank you for dining with us!</strong>
+            <p>We appreciate your visit and look forward to serving you again.</p>
+            <p>Generated by RestoManager</p>
+        </section>
+
+        {% if order.status != "cancelled" %}
+        <form class="payment-box" method="post" action="{% url 'update_payment_method' order.id %}">
+            {% csrf_token %}
+            <label for="payment_method"><strong>Payment method</strong></label>
+            <select id="payment_method" name="payment_method">
+                {% for code, label in order.PAYMENT_CHOICES %}
+                <option value="{{ code }}" {% if order.payment_method == code %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <button class="btn btn-secondary" type="submit">Save payment method</button>
+        </form>
+        {% endif %}
+
+        <div class="actions">
+            <button
+                class="btn"
+                type="button"
+                onclick="window.print()"
+            >
+                ▣ &nbsp; Print / Save PDF
+            </button>
+
+            <a class="btn btn-secondary" href="{% url 'order_list' %}">
+                ← &nbsp; Back to Orders
+            </a>
+        </div>
+
+    </main>
+
+    <footer class="receipt-footer">
+        RestoManager · Restaurant Management System · Thank you for your business
+    </footer>
+
+</div>
+</body>
+</html>
+
+
+

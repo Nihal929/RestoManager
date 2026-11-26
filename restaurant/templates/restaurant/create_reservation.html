@@ -1,0 +1,545 @@
+
+
+
+{% extends "restaurant/base.html" %}
+
+{% block title %}New Reservation | RestoManager{% endblock %}
+{% block breadcrumb %}Reservations / New Reservation{% endblock %}
+{% block page_heading %}Create Reservation{% endblock %}
+
+{% block extra_css %}
+<style>
+.booking-page {
+    max-width: 1000px;
+    margin: 0 auto;
+    color: #241c19;
+}
+
+.booking-intro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+}
+
+.booking-intro h2 {
+    margin: 0;
+    font-size: 25px;
+    letter-spacing: -0.7px;
+    font-weight: 800;
+}
+
+.booking-intro p {
+    color: #81766f;
+    margin: 7px 0 0;
+    font-size: 14px;
+}
+
+.booking-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 15px;
+    border: 1px solid #eee7df;
+    border-radius: 10px;
+    background: #fff;
+    color: #40352f;
+    font-size: 13px;
+    font-weight: 750;
+    text-decoration: none;
+    transition: .2s;
+}
+
+.booking-back:hover {
+    border-color: #ed3d20;
+    color: #ed3d20;
+}
+
+.booking-card {
+    background: #fff;
+    border: 1px solid #eee7df;
+    border-radius: 18px;
+    padding: 30px;
+    box-shadow: 0 12px 35px rgba(43, 28, 19, .045);
+}
+
+.booking-section {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 23px;
+}
+
+.booking-section-icon {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: #fff0eb;
+    color: #ed3d20;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.booking-section h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.booking-section p {
+    margin: 3px 0 0;
+    color: #81766f;
+    font-size: 12px;
+}
+
+.booking-divider {
+    border: 0;
+    border-top: 1px solid #f0eae3;
+    margin: 28px 0;
+}
+
+.booking-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.booking-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.booking-field.full {
+    grid-column: 1 / -1;
+}
+
+.booking-field label {
+    color: #40352f;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.required-mark {
+    color: #ed3d20;
+}
+
+.booking-field input,
+.booking-field select,
+.booking-field textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid #e5ddd4;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 14px;
+    color: #241c19;
+    background: #fff;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.booking-field input,
+.booking-field select {
+    min-height: 46px;
+}
+
+.booking-field input:focus,
+.booking-field select:focus,
+.booking-field textarea:focus {
+    border-color: #ed3d20;
+    box-shadow: 0 0 0 3px rgba(237, 61, 32, .09);
+}
+
+.booking-field textarea {
+    min-height: 110px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.booking-field input::placeholder,
+.booking-field textarea::placeholder {
+    color: #aaa098;
+}
+
+.booking-help {
+    color: #8a7f76;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.booking-help.capacity-warning {
+    color: #b93827;
+    font-weight: 700;
+}
+
+.booking-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: #fff1ee;
+    border: 1px solid #f4c9c1;
+    color: #a32e20;
+    border-radius: 11px;
+    padding: 14px 16px;
+    margin-bottom: 24px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.booking-error-icon {
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.booking-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 30px;
+    padding-top: 24px;
+    border-top: 1px solid #f0eae3;
+}
+
+.booking-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    min-height: 45px;
+    padding: 12px 19px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    text-decoration: none;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform .2s, background .2s, border-color .2s;
+}
+
+.booking-btn:hover {
+    transform: translateY(-1px);
+}
+
+.booking-btn.primary {
+    background: #ed3d20;
+    color: #fff;
+    box-shadow: 0 5px 13px rgba(237, 61, 32, .16);
+}
+
+.booking-btn.primary:hover {
+    background: #ce2e16;
+}
+
+.booking-btn.secondary {
+    background: #fff;
+    color: #51453d;
+    border-color: #e5ddd4;
+}
+
+.booking-btn.secondary:hover {
+    background: #f8f5f0;
+}
+
+.booking-tip {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    background: #fbf8f4;
+    border: 1px solid #eee7df;
+    border-radius: 12px;
+    padding: 15px;
+    margin-top: 24px;
+}
+
+.booking-tip-icon {
+    font-size: 19px;
+}
+
+.booking-tip strong {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 3px;
+}
+
+.booking-tip p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #81766f;
+}
+
+@media (max-width: 650px) {
+    .booking-card {
+        padding: 20px;
+        border-radius: 14px;
+    }
+
+    .booking-intro h2 {
+        font-size: 22px;
+    }
+
+    .booking-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .booking-field.full {
+        grid-column: auto;
+    }
+
+    .booking-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .booking-btn {
+        width: 100%;
+    }
+
+    .booking-back {
+        width: 100%;
+        justify-content: center;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="booking-page">
+
+    <div class="booking-intro">
+        <div>
+            <h2>New Table Reservation</h2>
+            <p>Add the customer's details and select a suitable dining table.</p>
+        </div>
+
+        <a href="{% url 'reservation_list' %}" class="booking-back">
+            ← Back to Reservations
+        </a>
+    </div>
+
+    <div class="booking-card">
+
+        {% if error %}
+        <div class="booking-error" role="alert">
+            <span class="booking-error-icon">!</span>
+            <div>{{ error }}</div>
+        </div>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="booking-section">
+                <div class="booking-section-icon">♙</div>
+                <div>
+                    <h3>Customer Information</h3>
+                    <p>Enter the customer's contact details and party size.</p>
+                </div>
+            </div>
+
+            <div class="booking-grid">
+
+                <div class="booking-field">
+                    <label for="customer_name">
+                        Customer Name <span class="required-mark">*</span>
+                    </label>
+                    <input
+                        type="text"
+                        id="customer_name"
+                        name="customer_name"
+                        maxlength="150"
+                        placeholder="Enter customer name"
+                        value="{{ request.POST.customer_name|default:'' }}"
+                        autocomplete="name"
+                        required
+                    >
+                </div>
+
+                <div class="booking-field">
+                    <label for="customer_phone">Phone Number</label>
+                    <input
+                        type="tel"
+                        id="customer_phone"
+                        name="customer_phone"
+                        maxlength="20"
+                        placeholder="Enter phone number"
+                        value="{{ request.POST.customer_phone|default:'' }}"
+                        autocomplete="tel"
+                    >
+                    <span class="booking-help">Include the customer's contact number if available.</span>
+                </div>
+
+                <div class="booking-field">
+                    <label for="guest_count">
+                        Number of Guests <span class="required-mark">*</span>
+                    </label>
+                    <input
+                        type="number"
+                        id="guest_count"
+                        name="guest_count"
+                        min="1"
+                        value="{{ request.POST.guest_count|default:'2' }}"
+                        required
+                    >
+                    <span class="booking-help">The guest count must fit the selected table.</span>
+                </div>
+
+                <div class="booking-field">
+                    <label for="table">
+                        Select Table <span class="required-mark">*</span>
+                    </label>
+                    <select id="table" name="table" required>
+                        <option value="">Choose an available table</option>
+
+                        {% for table in tables %}
+                            {% if table.is_available %}
+                            <option
+                                value="{{ table.id }}"
+                                data-capacity="{{ table.capacity }}"
+                                {% if request.POST.table == table.id|stringformat:"s" %}selected{% endif %}
+                            >
+                                Table {{ table.table_number }} — Capacity {{ table.capacity }}
+                            </option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+
+                    <span id="table-help" class="booking-help">
+                        Choose an available table.
+                    </span>
+                </div>
+
+            </div>
+
+            <hr class="booking-divider">
+
+            <div class="booking-section">
+                <div class="booking-section-icon">▦</div>
+                <div>
+                    <h3>Reservation Details</h3>
+                    <p>Choose the date and time requested by the customer.</p>
+                </div>
+            </div>
+
+            <div class="booking-grid">
+
+                <div class="booking-field">
+                    <label for="reservation_date">
+                        Reservation Date <span class="required-mark">*</span>
+                    </label>
+                    <input
+                        type="date"
+                        id="reservation_date"
+                        name="reservation_date"
+                        min="{% now 'Y-m-d' %}"
+                        value="{{ request.POST.reservation_date|default:'' }}"
+                        required
+                    >
+                </div>
+
+                <div class="booking-field">
+                    <label for="reservation_time">
+                        Reservation Time <span class="required-mark">*</span>
+                    </label>
+                    <input
+                        type="time"
+                        id="reservation_time"
+                        name="reservation_time"
+                        value="{{ request.POST.reservation_time|default:'' }}"
+                        required
+                    >
+                </div>
+
+                <div class="booking-field full">
+                    <label for="notes">Special Requests / Notes</label>
+                    <textarea
+                        id="notes"
+                        name="notes"
+                        placeholder="Birthday setup, seating preference, or other requests..."
+                    >{{ request.POST.notes|default:'' }}</textarea>
+                    <span class="booking-help">Optional: record any special seating or celebration requests.</span>
+                </div>
+
+            </div>
+
+            <div class="booking-tip">
+                <span class="booking-tip-icon">💡</span>
+                <div>
+                    <strong>Before saving</strong>
+                    <p>Check the guest count, table capacity, and reservation date and time. The selected table must be available.</p>
+                </div>
+            </div>
+
+            <div class="booking-actions">
+                <a href="{% url 'reservation_list' %}" class="booking-btn secondary">
+                    Cancel
+                </a>
+
+                <button type="submit" class="booking-btn primary">
+                    Save Reservation <span aria-hidden="true">→</span>
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    const tableSelect = document.getElementById("table");
+    const guestInput = document.getElementById("guest_count");
+    const tableHelp = document.getElementById("table-help");
+
+    if (!tableSelect || !guestInput || !tableHelp) {
+        return;
+    }
+
+    function updateTableCapacity() {
+        const option = tableSelect.options[tableSelect.selectedIndex];
+        const capacity = option ? option.dataset.capacity : "";
+
+        tableHelp.classList.remove("capacity-warning");
+
+        if (capacity) {
+            guestInput.max = capacity;
+            tableHelp.textContent =
+                "Selected table capacity: " + capacity + " guests.";
+
+            if (Number(guestInput.value) > Number(capacity)) {
+                tableHelp.textContent =
+                    "This table holds " + capacity +
+                    " guests. Reduce the guest count.";
+                tableHelp.classList.add("capacity-warning");
+            } else if (Number(guestInput.value) < 1) {
+                tableHelp.textContent =
+                    "Enter at least one guest.";
+                tableHelp.classList.add("capacity-warning");
+            }
+        } else {
+            guestInput.removeAttribute("max");
+            tableHelp.textContent = "Choose an available table.";
+        }
+    }
+
+    tableSelect.addEventListener("change", updateTableCapacity);
+    guestInput.addEventListener("input", updateTableCapacity);
+
+    updateTableCapacity();
+})();
+</script>
+{% endblock %}
+
+

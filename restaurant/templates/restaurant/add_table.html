@@ -1,0 +1,591 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Table | RestoManager</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #100e0c;
+            --surface: #1b1815;
+            --surface-soft: #24201c;
+            --border: #38302a;
+            --text: #f5eee7;
+            --muted: #a99b8e;
+            --accent: #ed4b24;
+            --accent-hover: #ff6037;
+            --cream: #e8d8c8;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 28px;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            background:
+                radial-gradient(ellipse at 85% 0%, #382016 0%, transparent 35%),
+                var(--bg);
+            color: var(--text);
+        }
+
+        a {
+            color: inherit;
+        }
+
+        .page {
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 4px 0 25px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            display: grid;
+            place-items: center;
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            background: var(--accent);
+            color: white;
+            font-size: 24px;
+            box-shadow: 0 6px 25px #ed4b2430;
+        }
+
+        .brand-name {
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-caption {
+            margin-top: 4px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .top-link {
+            text-decoration: none;
+            color: var(--cream);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 11px 15px;
+            font-size: 13px;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+
+        .top-link:hover {
+            background: var(--surface-soft);
+            border-color: #746052;
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin: 28px 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .breadcrumb a {
+            color: var(--cream);
+            text-decoration: none;
+        }
+
+        .breadcrumb span:last-child {
+            color: var(--accent);
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+            gap: 24px;
+            align-items: stretch;
+        }
+
+        .form-card,
+        .preview-card {
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            background: linear-gradient(145deg, #211c18, #171411);
+            box-shadow: 0 18px 55px #00000025;
+        }
+
+        .form-card {
+            padding: 34px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #ff8b6c;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.7px;
+            text-transform: uppercase;
+        }
+
+        .eyebrow::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            background: var(--accent);
+            border-radius: 50%;
+            box-shadow: 0 0 12px #ed4b2470;
+        }
+
+        h1 {
+            margin: 15px 0 10px;
+            font-size: clamp(29px, 4vw, 40px);
+            line-height: 1.15;
+            letter-spacing: -1.5px;
+        }
+
+        .intro {
+            margin: 0;
+            max-width: 480px;
+            color: var(--muted);
+            line-height: 1.7;
+            font-size: 14px;
+        }
+
+        .form-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 27px 0;
+        }
+
+        .field {
+            margin-bottom: 23px;
+        }
+
+        .field label {
+            display: block;
+            margin-bottom: 10px;
+            color: #e9dfd5;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .field-hint {
+            margin-top: 8px;
+            color: #8f8175;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 17px;
+            pointer-events: none;
+        }
+
+        input {
+            width: 100%;
+            min-height: 52px;
+            padding: 14px 15px 14px 45px;
+            border: 1px solid #443a32;
+            border-radius: 11px;
+            background: #12100e;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input::placeholder {
+            color: #74685e;
+        }
+
+        input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px #ed4b241c;
+        }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            min-height: 47px;
+            padding: 13px 19px;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 800;
+            text-decoration: none;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 6px 18px #ed4b2425;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: #29231e;
+            color: var(--cream);
+            border-color: #443a32;
+        }
+
+        .btn-secondary:hover {
+            background: #352c25;
+        }
+
+        .error {
+            margin: 22px 0 0;
+            padding: 14px 16px;
+            border: 1px solid #873a30;
+            border-radius: 10px;
+            background: #3a1d19;
+            color: #ffb5a7;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .preview-card {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 440px;
+            padding: 28px;
+            overflow: hidden;
+            background:
+                radial-gradient(ellipse at 50% 40%, #6a2a17 0%, transparent 55%),
+                linear-gradient(155deg, #2b2019, #171310 75%);
+        }
+
+        .preview-card::before,
+        .preview-card::after {
+            content: "";
+            position: absolute;
+            width: 210px;
+            height: 210px;
+            border: 1px solid #ffffff0b;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .preview-card::before {
+            top: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .preview-card::after {
+            top: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 170px;
+            height: 170px;
+        }
+
+        .preview-top,
+        .preview-content,
+        .preview-bottom {
+            position: relative;
+            z-index: 1;
+        }
+
+        .preview-label {
+            color: #c3a995;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .table-illustration {
+            display: grid;
+            place-items: center;
+            min-height: 235px;
+        }
+
+        .table-circle {
+            display: grid;
+            place-items: center;
+            width: 150px;
+            height: 150px;
+            border: 1px solid #ff9a7045;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #e85a2b, #8c2b16);
+            box-shadow:
+                0 0 0 14px #ed4b240b,
+                0 0 0 29px #ed4b2407,
+                0 22px 65px #00000055;
+            color: white;
+            font-size: 57px;
+        }
+
+        .preview-title {
+            margin: 0 0 8px;
+            font-size: 23px;
+            letter-spacing: -0.6px;
+        }
+
+        .preview-description {
+            margin: 0;
+            color: #aa9a8d;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .preview-bottom {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 26px;
+            padding-top: 19px;
+            border-top: 1px solid #ffffff12;
+            color: #d0b9a6;
+            font-size: 12px;
+        }
+
+        .preview-bottom span:first-child {
+            display: grid;
+            place-items: center;
+            width: 29px;
+            height: 29px;
+            border-radius: 9px;
+            background: #ed4b241a;
+            color: #ff8b6c;
+        }
+
+        .footer {
+            padding: 25px 0 5px;
+            color: #776b61;
+            text-align: center;
+            font-size: 11px;
+        }
+
+        @media (max-width: 800px) {
+            body {
+                padding: 18px;
+            }
+
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            .preview-card {
+                min-height: 350px;
+            }
+
+            .table-illustration {
+                min-height: 190px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 13px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+            }
+
+            .brand-caption {
+                font-size: 11px;
+            }
+
+            .top-link {
+                padding: 10px;
+                font-size: 12px;
+            }
+
+            .form-card,
+            .preview-card {
+                padding: 22px;
+                border-radius: 15px;
+            }
+
+            .actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .actions .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="page">
+
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-icon">🍽</div>
+            <div>
+                <div class="brand-name">RestoManager</div>
+                <div class="brand-caption">Restaurant Management System</div>
+            </div>
+        </div>
+
+        <a class="top-link" href="/">← Dashboard</a>
+    </header>
+
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Dashboard</a>
+        <span>/</span>
+        <a href="{% url 'table_list' %}">Table Management</a>
+        <span>/</span>
+        <span>Add Table</span>
+    </nav>
+
+    <main class="layout">
+        <section class="form-card">
+            <div class="eyebrow">Dining Area Setup</div>
+
+            <h1>Add Restaurant Table</h1>
+
+            <p class="intro">
+                Set up a new dining spot for your restaurant.
+                Add its table number and seating capacity to keep
+                your floor organised.
+            </p>
+
+            {% if error %}
+                <div class="error" role="alert">
+                    ⚠ {{ error }}
+                </div>
+            {% endif %}
+
+            <div class="form-divider"></div>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="field">
+                    <label for="table_number">Table Number</label>
+
+                    <div class="input-wrap">
+                        <span class="input-icon">▦</span>
+                        <input
+                            type="text"
+                            id="table_number"
+                            name="table_number"
+                            placeholder="e.g. 1"
+                            maxlength="20"
+                            required
+                        >
+                    </div>
+
+                    <div class="field-hint">
+                        Use a unique number to identify this table.
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="capacity">Seating Capacity</label>
+
+                    <div class="input-wrap">
+                        <span class="input-icon">♙</span>
+                        <input
+                            type="number"
+                            id="capacity"
+                            name="capacity"
+                            min="1"
+                            max="100"
+                            placeholder="e.g. 4"
+                            required
+                        >
+                    </div>
+
+                    <div class="field-hint">
+                        Enter how many guests can sit at this table.
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <button type="submit" class="btn btn-primary">
+                        Save Table <span aria-hidden="true">→</span>
+                    </button>
+
+                    <a href="{% url 'table_list' %}" class="btn btn-secondary">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </section>
+
+        <aside class="preview-card">
+            <div class="preview-top">
+                <div class="preview-label">Your Restaurant · Floor Plan</div>
+            </div>
+
+            <div class="preview-content">
+                <div class="table-illustration">
+                    <div class="table-circle" aria-hidden="true">♧</div>
+                </div>
+
+                <h2 class="preview-title">Every seat matters.</h2>
+
+                <p class="preview-description">
+                    Keep track of your dining space, organise seating
+                    and make table management smoother for your team.
+                </p>
+            </div>
+
+            <div class="preview-bottom">
+                <span>✓</span>
+                <span>Simple setup · Better service · Smoother operations</span>
+            </div>
+        </aside>
+    </main>
+
+    <footer class="footer">
+        RESTOMANAGER · RESTAURANT OPERATIONS, MADE SIMPLE
+    </footer>
+
+</div>
+</body>
+</html>

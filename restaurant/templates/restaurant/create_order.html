@@ -1,0 +1,982 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Order | RestoManager</title>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+        :root {
+            --bg: #111210;
+            --panel: #1c1d19;
+            --panel2: #24251f;
+            --border: #37382f;
+            --text: #f5f1e9;
+            --muted: #a09f93;
+            --accent: #ed4b2b;
+            --cream: #f0d2a7;
+            --green: #8ed6a0;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 30px 18px 50px;
+            color: var(--text);
+            background:
+                radial-gradient(ellipse at top left, #302016 0%, transparent 35%),
+                var(--bg);
+            font-family: 'DM Sans', Arial, sans-serif;
+        }
+
+        a { text-decoration: none; }
+
+        .container {
+            width: min(100%, 1000px);
+            margin: 0 auto;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .brand-icon {
+            display: grid;
+            place-items: center;
+            width: 43px;
+            height: 43px;
+            border-radius: 13px;
+            background: linear-gradient(145deg, #ff6746, #c9361e);
+            font-size: 21px;
+        }
+
+        .brand-name {
+            font-family: 'Manrope', sans-serif;
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: -.5px;
+        }
+
+        .brand-caption {
+            margin-top: 2px;
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        .back-link {
+            color: #d5cec0;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .back-link:hover { color: #ff795e; }
+
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .eyebrow {
+            margin-bottom: 9px;
+            color: #ff795e;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 0;
+            font-family: 'Manrope', sans-serif;
+            font-size: clamp(27px, 4vw, 37px);
+            font-weight: 800;
+            letter-spacing: -1.4px;
+        }
+
+        .subtitle {
+            margin: 9px 0 0;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .step-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 13px;
+            border: 1px solid #49372b;
+            border-radius: 10px;
+            background: #2b211b;
+            color: #f0c49b;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .step-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--accent);
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 285px;
+            align-items: start;
+            gap: 20px;
+        }
+
+        .main-card,
+        .summary-card {
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            background: var(--panel);
+            box-shadow: 0 18px 45px #00000016;
+        }
+
+        .main-card { padding: 26px; }
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .section-icon {
+            display: grid;
+            place-items: center;
+            width: 39px;
+            height: 39px;
+            flex-shrink: 0;
+            border: 1px solid #4a392b;
+            border-radius: 12px;
+            background: #30251e;
+            color: #f0c18c;
+            font-size: 17px;
+        }
+
+        .section-heading h2 {
+            margin: 0;
+            font-family: 'Manrope', sans-serif;
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .section-heading p {
+            margin: 4px 0 0;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .field-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .field { min-width: 0; }
+
+        label.field-label {
+            display: block;
+            margin-bottom: 9px;
+            color: #dcd6ca;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            min-height: 46px;
+            padding: 12px 13px;
+            border: 1px solid #414238;
+            border-radius: 10px;
+            outline: none;
+            background: #24251f;
+            color: var(--text);
+            font: inherit;
+            font-size: 12px;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        .field input::placeholder { color: #77786d; }
+
+        .field input:focus,
+        .field select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px #ed4b2b20;
+        }
+
+        .field select option {
+            background: #24251f;
+            color: var(--text);
+        }
+
+        .divider {
+            height: 1px;
+            margin: 25px 0;
+            background: var(--border);
+        }
+
+        .menu-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 7px;
+        }
+
+        .menu-heading h2 {
+            margin: 0;
+            font-family: 'Manrope', sans-serif;
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .menu-count {
+            padding: 6px 9px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--muted);
+            font-size: 10px;
+            white-space: nowrap;
+        }
+
+        .menu-help {
+            margin: 0 0 18px;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        .dish-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .dish {
+            display: grid;
+            grid-template-columns: 39px minmax(0, 1fr) 92px;
+            align-items: center;
+            gap: 13px;
+            padding: 14px;
+            border: 1px solid #36372f;
+            border-radius: 13px;
+            background: #22231e;
+            transition: border-color .2s, background .2s;
+        }
+
+        .dish.selected {
+            border-color: #9c4935;
+            background: #2c241f;
+        }
+
+        .dish-check {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+        }
+
+        .dish-check:focus-visible + .dish-icon {
+            outline: 2px solid var(--accent);
+            outline-offset: 3px;
+        }
+
+        .dish-icon {
+            display: grid;
+            place-items: center;
+            width: 39px;
+            height: 39px;
+            border: 1px solid #4b3929;
+            border-radius: 11px;
+            background: #30251e;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .dish-info { min-width: 0; }
+
+        .dish-name {
+            display: block;
+            margin-bottom: 5px;
+            color: #f5f0e6;
+            font-size: 12px;
+            font-weight: 800;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+            cursor: pointer;
+        }
+
+        .dish-price {
+            color: #e6b985;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .dish-qty-wrap { min-width: 0; }
+
+        .dish-qty-label {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--muted);
+            font-size: 9px;
+            font-weight: 700;
+        }
+
+        .dish-qty {
+            width: 100%;
+            min-height: 35px;
+            padding: 7px;
+            border: 1px solid #414238;
+            border-radius: 8px;
+            outline: none;
+            background: #191a16;
+            color: var(--text);
+            font: inherit;
+            font-size: 12px;
+        }
+
+        .dish-qty:focus {
+            border-color: var(--accent);
+        }
+
+        .dish-qty:disabled {
+            opacity: .35;
+            cursor: not-allowed;
+        }
+
+        .error {
+            margin-bottom: 22px;
+            padding: 13px 15px;
+            border: 1px solid #773d35;
+            border-radius: 10px;
+            background: #39221f;
+            color: #ffb0a2;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .empty-menu {
+            padding: 28px 18px;
+            border: 1px dashed #46463b;
+            border-radius: 12px;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.8;
+            text-align: center;
+        }
+
+        .empty-menu strong {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        .summary-card {
+            position: sticky;
+            top: 20px;
+            overflow: hidden;
+        }
+
+        .summary-top {
+            padding: 22px;
+            border-bottom: 1px solid var(--border);
+            background:
+                radial-gradient(ellipse at top right, #5b2b1e55, transparent 70%),
+                #20211c;
+        }
+
+        .summary-eyebrow {
+            margin-bottom: 8px;
+            color: #ff795e;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.7px;
+            text-transform: uppercase;
+        }
+
+        .summary-title {
+            margin: 0;
+            font-family: 'Manrope', sans-serif;
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -.5px;
+        }
+
+        .summary-caption {
+            margin: 7px 0 0;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .summary-body { padding: 20px 22px 22px; }
+
+        .summary-label {
+            margin-bottom: 12px;
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .selected-items {
+            display: grid;
+            gap: 12px;
+        }
+
+        .selected-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            color: #e6e0d5;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .selected-row .selected-name {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .selected-row .selected-amount {
+            color: var(--cream);
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .no-selection {
+            padding: 15px 12px;
+            border: 1px dashed #414238;
+            border-radius: 10px;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.7;
+            text-align: center;
+        }
+
+        .summary-divider {
+            height: 1px;
+            margin: 19px 0;
+            background: var(--border);
+        }
+
+        .subtotal-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .subtotal-row strong {
+            color: var(--text);
+            white-space: nowrap;
+        }
+
+        .total-box {
+            margin-top: 16px;
+            padding: 17px;
+            border: 1px solid #6b3b2d;
+            border-radius: 13px;
+            background: #30231d;
+        }
+
+        .total-caption {
+            margin-bottom: 8px;
+            color: #d7b49a;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .total-amount {
+            color: #ff795e;
+            font-family: 'Manrope', sans-serif;
+            font-size: 29px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            overflow-wrap: anywhere;
+        }
+
+        .total-note {
+            margin-top: 7px;
+            color: #a99b8b;
+            font-size: 10px;
+            line-height: 1.6;
+        }
+
+        .submit-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            width: 100%;
+            min-height: 47px;
+            margin-top: 17px;
+            padding: 13px 15px;
+            border: 0;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #ff6241, #dc3d20);
+            box-shadow: 0 8px 22px #ed4b2b25;
+            color: #fff;
+            font: inherit;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform .2s, filter .2s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.08);
+        }
+
+        .submit-btn:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .cancel-link {
+            display: block;
+            margin-top: 15px;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .cancel-link:hover { color: #ff795e; }
+
+        .secure-note {
+            display: flex;
+            justify-content: center;
+            gap: 7px;
+            margin-top: 19px;
+            color: #858579;
+            font-size: 10px;
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        .footer {
+            margin-top: 25px;
+            color: #77786d;
+            font-size: 10px;
+            text-align: center;
+        }
+
+        @media (max-width: 780px) {
+            body { padding: 22px 13px 35px; }
+
+            .layout { grid-template-columns: 1fr; }
+
+            .summary-card {
+                position: static;
+                order: -1;
+            }
+
+            .summary-body { padding: 18px; }
+
+            .selected-items {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .summary-top { padding: 19px; }
+
+            .summary-title { font-size: 18px; }
+        }
+
+        @media (max-width: 500px) {
+            .topbar { align-items: flex-start; }
+
+            .brand-name { font-size: 16px; }
+
+            .back-link {
+                max-width: 125px;
+                text-align: right;
+                line-height: 1.6;
+            }
+
+            .page-heading {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 13px;
+            }
+
+            .main-card { padding: 18px 13px; }
+
+            .field-grid { grid-template-columns: 1fr; gap: 13px; }
+
+            .dish {
+                grid-template-columns: 34px minmax(0, 1fr) 75px;
+                gap: 9px;
+                padding: 11px 9px;
+            }
+
+            .dish-icon {
+                width: 34px;
+                height: 34px;
+            }
+
+            .dish-name { font-size: 11px; }
+
+            .selected-items { grid-template-columns: 1fr; }
+
+            .total-amount { font-size: 26px; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-icon">✳</div>
+            <div>
+                <div class="brand-name">RestoManager</div>
+                <div class="brand-caption">Restaurant Management System</div>
+            </div>
+        </div>
+
+        <a class="back-link" href="{% url 'order_list' %}">
+            ← Back to Orders
+        </a>
+    </header>
+
+    <div class="page-heading">
+        <div>
+            <div class="eyebrow">Restaurant POS / Orders</div>
+            <h1>Create New Order</h1>
+            <p class="subtitle">
+                Add customer details, choose dishes and prepare the order.
+            </p>
+        </div>
+
+        <div class="step-chip">
+            <span class="step-dot"></span>
+            New order
+        </div>
+    </div>
+
+    <form method="POST" id="order-form">
+        {% csrf_token %}
+
+        <div class="layout">
+
+            <main class="main-card">
+
+                {% if error %}
+                    <div class="error">{{ error }}</div>
+                {% endif %}
+
+                <section>
+                    <div class="section-heading">
+                        <div class="section-icon">♙</div>
+                        <div>
+                            <h2>Customer information</h2>
+                            <p>Enter the guest and dining details.</p>
+                        </div>
+                    </div>
+
+                    <div class="field-grid">
+                        <div class="field">
+                            <label class="field-label" for="customer_name">
+                                Customer name
+                            </label>
+                            <input
+                                id="customer_name"
+                                name="customer_name"
+                                maxlength="150"
+                                placeholder="e.g. Rahul Sharma"
+                            >
+                        </div>
+
+                        <div class="field">
+                            <label class="field-label" for="table">
+                                Dining table
+                            </label>
+                            <select id="table" name="table">
+                                <option value="">Takeaway / No table</option>
+                                {% for table in tables %}
+                                    <option value="{{ table.id }}">
+                                        Table {{ table.table_number }} · Capacity {{ table.capacity }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="divider"></div>
+
+                <section>
+                    <div class="menu-heading">
+                        <h2>Select dishes</h2>
+                        <span class="menu-count">
+                            {{ menu_items|length }} available
+                        </span>
+                    </div>
+
+                    <p class="menu-help">
+                        Select each dish using its icon, then set the required quantity.
+                    </p>
+
+                    <div class="dish-list">
+                        {% for item in menu_items %}
+                            <div class="dish" data-price="{{ item.price }}">
+                                <input
+                                    type="checkbox"
+                                    id="dish-{{ item.id }}"
+                                    name="menu_items"
+                                    value="{{ item.id }}"
+                                    class="dish-check"
+                                    aria-label="Select {{ item.name }}"
+                                >
+
+                                <label
+                                    class="dish-icon"
+                                    for="dish-{{ item.id }}"
+                                    title="Select {{ item.name }}"
+                                >✦</label>
+
+                                <div class="dish-info">
+                                    <label
+                                        class="dish-name"
+                                        for="dish-{{ item.id }}"
+                                    >
+                                        {{ item.name }}
+                                    </label>
+
+                                    <div class="dish-price">
+                                        ₹{{ item.price|floatformat:2 }}
+                                    </div>
+                                </div>
+
+                                <div class="dish-qty-wrap">
+                                    <label
+                                        class="dish-qty-label"
+                                        for="qty-{{ item.id }}"
+                                    >
+                                        QUANTITY
+                                    </label>
+                                    <input
+                                        id="qty-{{ item.id }}"
+                                        type="number"
+                                        name="quantities"
+                                        class="dish-qty"
+                                        value="1"
+                                        min="1"
+                                        max="99"
+                                        disabled
+                                    >
+                                </div>
+                            </div>
+                        {% empty %}
+                            <div class="empty-menu">
+                                <strong>No available dishes</strong>
+                                Add available menu items before creating an order.
+                            </div>
+                        {% endfor %}
+                    </div>
+                </section>
+
+            </main>
+
+            <aside class="summary-card">
+                <div class="summary-top">
+                    <div class="summary-eyebrow">Order overview</div>
+                    <h2 class="summary-title">Your order</h2>
+                    <p class="summary-caption">
+                        Your selected dishes and estimated bill appear here.
+                    </p>
+                </div>
+
+                <div class="summary-body">
+                    <div class="summary-label">Selected items</div>
+
+                    <div id="selected-items" class="selected-items">
+                        <div class="no-selection">
+                            No dishes selected yet.
+                            <br>
+                            Choose items from the menu.
+                        </div>
+                    </div>
+
+                    <div class="summary-divider"></div>
+
+                    <div class="subtotal-row">
+                        <span>Items subtotal</span>
+                        <strong id="subtotal">₹0.00</strong>
+                    </div>
+
+                    <div class="total-box">
+                        <div class="total-caption">ESTIMATED TOTAL</div>
+                        <div class="total-amount" id="total">₹0.00</div>
+                        <div class="total-note">
+                            Final bill is based on the selected items and quantities.
+                        </div>
+                    </div>
+
+                    <button class="submit-btn" id="submit-btn" type="submit">
+                        Create Order <span>→</span>
+                    </button>
+
+                    <a class="cancel-link" href="{% url 'order_list' %}">
+                        Cancel and go back
+                    </a>
+
+                    <div class="secure-note">
+                        <span>✦</span>
+                        Review your items before creating the order.
+                    </div>
+                </div>
+            </aside>
+
+        </div>
+    </form>
+
+    <footer class="footer">
+        RestoManager · Restaurant POS & Order Management
+    </footer>
+
+</div>
+
+<script>
+    const checkboxes = document.querySelectorAll(".dish-check");
+    const totalDisplay = document.getElementById("total");
+    const subtotalDisplay = document.getElementById("subtotal");
+    const selectedItemsDisplay = document.getElementById("selected-items");
+    const submitButton = document.getElementById("submit-btn");
+
+    function updateTotal() {
+        let total = 0;
+        let selectedCount = 0;
+        const selectedItems = [];
+
+        document.querySelectorAll(".dish").forEach(dish => {
+            const checkbox = dish.querySelector(".dish-check");
+            const quantity = dish.querySelector(".dish-qty");
+            const price = Number(dish.dataset.price || 0);
+
+            quantity.disabled = !checkbox.checked;
+            dish.classList.toggle("selected", checkbox.checked);
+
+            if (checkbox.checked) {
+                const qty = Math.max(1, Math.min(99, Number(quantity.value) || 1));
+                const lineTotal = price * qty;
+
+                total += lineTotal;
+                selectedCount++;
+
+                const name = dish.querySelector(".dish-name").textContent.trim();
+
+                selectedItems.push({
+                    name: name,
+                    quantity: qty,
+                    amount: lineTotal
+                });
+            }
+        });
+
+        totalDisplay.textContent = "₹" + total.toFixed(2);
+        subtotalDisplay.textContent = "₹" + total.toFixed(2);
+
+        if (selectedItems.length === 0) {
+            selectedItemsDisplay.innerHTML =
+                '<div class="no-selection">No dishes selected yet.<br>Choose items from the menu.</div>';
+        } else {
+            selectedItemsDisplay.replaceChildren();
+
+            selectedItems.forEach(item => {
+                const row = document.createElement("div");
+                row.className = "selected-row";
+
+                const name = document.createElement("span");
+                name.className = "selected-name";
+                name.textContent = item.name + " × " + item.quantity;
+
+                const amount = document.createElement("span");
+                amount.className = "selected-amount";
+                amount.textContent = "₹" + item.amount.toFixed(2);
+
+                row.append(name, amount);
+                selectedItemsDisplay.appendChild(row);
+            });
+        }
+
+        submitButton.disabled = selectedCount === 0;
+    }
+
+    checkboxes.forEach(checkbox => {
+        checkbox.addEventListener("change", updateTotal);
+    });
+
+    document.querySelectorAll(".dish-qty").forEach(input => {
+        input.addEventListener("input", updateTotal);
+
+        input.addEventListener("change", () => {
+            let value = Number(input.value);
+
+            if (!Number.isFinite(value) || value < 1) value = 1;
+            if (value > 99) value = 99;
+
+            input.value = value;
+            updateTotal();
+        });
+    });
+
+    document.getElementById("order-form").addEventListener("submit", event => {
+        const selected = [...checkboxes].some(checkbox => checkbox.checked);
+
+        if (!selected) {
+            event.preventDefault();
+            alert("Please select at least one dish.");
+            return;
+        }
+
+        const invalidQuantity = [...document.querySelectorAll(".dish-check:checked")]
+            .some(checkbox => {
+                const dish = checkbox.closest(".dish");
+                const quantity = Number(dish.querySelector(".dish-qty").value);
+                return !Number.isInteger(quantity) || quantity < 1 || quantity > 99;
+            });
+
+        if (invalidQuantity) {
+            event.preventDefault();
+            alert("Please enter a quantity between 1 and 99 for each selected dish.");
+        }
+    });
+
+    updateTotal();
+</script>
+</body>
+</html>
+

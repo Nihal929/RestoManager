@@ -1,0 +1,608 @@
+
+{% extends "restaurant/base.html" %}
+
+{% block title %}Table Reservations | RestoManager{% endblock %}
+{% block breadcrumb %}Reservations{% endblock %}
+{% block page_heading %}Table Reservations{% endblock %}
+
+{% block extra_css %}
+<style>
+    .reservation-page {
+        color: var(--ink);
+    }
+
+    .reservation-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+        flex-wrap: wrap;
+        margin-bottom: 27px;
+    }
+
+    .reservation-heading h1 {
+        margin: 0;
+        font-size: clamp(25px, 3vw, 32px);
+        font-weight: 800;
+        letter-spacing: -1.1px;
+    }
+
+    .reservation-heading p {
+        margin: 8px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    .reservation-btn {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 9px;
+        padding: 12px 17px;
+        border: 1px solid var(--accent);
+        border-radius: 10px;
+        background: var(--accent);
+        color: white;
+        font-size: 12px;
+        font-weight: 750;
+        box-shadow: 0 6px 15px rgba(237, 61, 32, .16);
+        transition: .2s ease;
+    }
+
+    .reservation-btn:hover {
+        background: var(--accent-dark);
+        border-color: var(--accent-dark);
+        color: white;
+        transform: translateY(-1px);
+    }
+
+    .reservation-stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 26px;
+    }
+
+    .reservation-stat {
+        position: relative;
+        min-width: 0;
+        padding: 21px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--paper);
+        box-shadow: var(--shadow);
+    }
+
+    .reservation-stat-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .reservation-stat-label {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 650;
+    }
+
+    .reservation-stat-icon {
+        display: grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        flex-shrink: 0;
+        border-radius: 12px;
+        background: #fff0e9;
+        color: var(--accent);
+        font-size: 18px;
+    }
+
+    .reservation-stat:nth-child(2) .reservation-stat-icon {
+        background: #edf3ff;
+        color: #4167bd;
+    }
+
+    .reservation-stat:nth-child(3) .reservation-stat-icon {
+        background: #e7f7ed;
+        color: var(--green);
+    }
+
+    .reservation-stat:nth-child(4) .reservation-stat-icon {
+        background: #fff0f0;
+        color: #c34545;
+    }
+
+    .reservation-stat h2 {
+        margin: 16px 0 0;
+        font-size: 32px;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -1px;
+    }
+
+    .reservation-stat small {
+        display: block;
+        margin-top: 9px;
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    .reservation-panel {
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--paper);
+        box-shadow: var(--shadow);
+    }
+
+    .reservation-panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 22px 23px;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .reservation-panel-header h2 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 800;
+        letter-spacing: -.35px;
+    }
+
+    .reservation-panel-header p {
+        margin: 5px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .reservation-count {
+        display: inline-flex;
+        align-items: center;
+        padding: 7px 10px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--cream);
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .reservation-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .reservation-table {
+        width: 100%;
+        min-width: 1000px;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    .reservation-table thead {
+        background: #faf7f3;
+    }
+
+    .reservation-table th {
+        padding: 14px 15px;
+        color: #81766f;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: .65px;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .reservation-table td {
+        padding: 16px 15px;
+        border-bottom: 1px solid #f1ece6;
+        color: #514640;
+        font-size: 12px;
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
+    .reservation-table tbody tr {
+        transition: background .15s ease;
+    }
+
+    .reservation-table tbody tr:hover {
+        background: #fdfaf7;
+    }
+
+    .reservation-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .reservation-customer {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .reservation-avatar {
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        flex-shrink: 0;
+        border-radius: 11px;
+        background: #f9e9df;
+        color: #ad4c2a;
+        font-size: 13px;
+        font-weight: 800;
+    }
+
+    .reservation-customer strong {
+        display: block;
+        max-width: 170px;
+        overflow: hidden;
+        color: var(--ink);
+        font-size: 12px;
+        text-overflow: ellipsis;
+    }
+
+    .reservation-customer small {
+        display: block;
+        margin-top: 4px;
+        color: var(--muted);
+        font-size: 10px;
+    }
+
+    .reservation-table-number {
+        display: inline-block;
+        padding: 6px 9px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: #faf7f3;
+        color: var(--ink);
+        font-size: 11px;
+        font-weight: 750;
+    }
+
+    .reservation-date {
+        color: var(--ink);
+        font-weight: 700;
+    }
+
+    .reservation-time {
+        color: var(--muted);
+    }
+
+    .reservation-guests {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 750;
+    }
+
+    .reservation-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 9px;
+        border-radius: 20px;
+        background: #fff0df;
+        color: #a85414;
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: capitalize;
+    }
+
+    .reservation-status::before {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+        content: "";
+    }
+
+    .reservation-status.confirmed {
+        background: #e4f7e9;
+        color: #23743a;
+    }
+
+    .reservation-status.completed {
+        background: #e8edff;
+        color: #354ea0;
+    }
+
+    .reservation-status.cancelled {
+        background: #ffe7e7;
+        color: #a52b2b;
+    }
+
+    .reservation-status.pending {
+        background: #fff0df;
+        color: #a85414;
+    }
+
+    .reservation-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+    }
+
+    .reservation-actions select {
+        width: 115px;
+        padding: 8px 7px;
+        border: 1px solid #e6ded6;
+        border-radius: 8px;
+        outline: none;
+        background: white;
+        color: var(--ink);
+        font-family: inherit;
+        font-size: 11px;
+    }
+
+    .reservation-actions select:focus {
+        border-color: var(--accent);
+    }
+
+    .reservation-save {
+        padding: 8px 10px;
+        border: none;
+        border-radius: 8px;
+        background: var(--ink);
+        color: white;
+        font-family: inherit;
+        font-size: 10px;
+        font-weight: 750;
+        cursor: pointer;
+        transition: .2s ease;
+    }
+
+    .reservation-save:hover {
+        background: var(--accent);
+    }
+
+    .reservation-empty {
+        padding: 55px 20px !important;
+        text-align: center;
+        white-space: normal !important;
+    }
+
+    .reservation-empty-icon {
+        display: grid;
+        place-items: center;
+        width: 60px;
+        height: 60px;
+        margin: 0 auto 16px;
+        border-radius: 18px;
+        background: #fff0e9;
+        color: var(--accent);
+        font-size: 25px;
+    }
+
+    .reservation-empty strong {
+        display: block;
+        color: var(--ink);
+        font-size: 16px;
+    }
+
+    .reservation-empty p {
+        margin: 8px 0 20px;
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    @media (max-width: 1100px) {
+        .reservation-stats {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 600px) {
+        .reservation-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .reservation-btn {
+            width: 100%;
+        }
+
+        .reservation-stats {
+            gap: 10px;
+        }
+
+        .reservation-stat {
+            padding: 15px;
+        }
+
+        .reservation-stat h2 {
+            font-size: 27px;
+        }
+
+        .reservation-stat-icon {
+            width: 32px;
+            height: 32px;
+            font-size: 15px;
+        }
+
+        .reservation-panel-header {
+            padding: 17px;
+        }
+
+        .reservation-panel-header h2 {
+            font-size: 15px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="reservation-page">
+
+    <div class="reservation-header">
+        <div class="reservation-heading">
+            <h1>Table Reservations</h1>
+            <p>Manage customer bookings, table assignments and reservation status.</p>
+        </div>
+
+        <a href="{% url 'create_reservation' %}" class="reservation-btn">
+            <span>+</span> New Reservation
+        </a>
+    </div>
+
+    <div class="reservation-stats">
+        <div class="reservation-stat">
+            <div class="reservation-stat-top">
+                <span class="reservation-stat-label">Total Reservations</span>
+                <span class="reservation-stat-icon">▤</span>
+            </div>
+            <h2>{{ total_reservations|default:0 }}</h2>
+            <small>All customer bookings</small>
+        </div>
+
+        <div class="reservation-stat">
+            <div class="reservation-stat-top">
+                <span class="reservation-stat-label">Upcoming</span>
+                <span class="reservation-stat-icon">◷</span>
+            </div>
+            <h2>{{ upcoming_reservations|default:0 }}</h2>
+            <small>Scheduled reservations</small>
+        </div>
+
+        <div class="reservation-stat">
+            <div class="reservation-stat-top">
+                <span class="reservation-stat-label">Confirmed</span>
+                <span class="reservation-stat-icon">✓</span>
+            </div>
+            <h2>{{ confirmed_reservations|default:0 }}</h2>
+            <small>Successfully confirmed</small>
+        </div>
+
+        <div class="reservation-stat">
+            <div class="reservation-stat-top">
+                <span class="reservation-stat-label">Cancelled</span>
+                <span class="reservation-stat-icon">×</span>
+            </div>
+            <h2>{{ cancelled_reservations|default:0 }}</h2>
+            <small>Cancelled bookings</small>
+        </div>
+    </div>
+
+    <section class="reservation-panel">
+        <div class="reservation-panel-header">
+            <div>
+                <h2>All Reservations</h2>
+                <p>Review bookings and update their status.</p>
+            </div>
+
+            <span class="reservation-count">
+                {{ total_reservations|default:0 }} bookings
+            </span>
+        </div>
+
+        <div class="reservation-table-wrap">
+            <table class="reservation-table">
+                <thead>
+                    <tr>
+                        <th>Customer</th>
+                        <th>Phone</th>
+                        <th>Table</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Guests</th>
+                        <th>Status</th>
+                        <th>Update Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for reservation in reservations %}
+                    <tr>
+                        <td>
+                            <div class="reservation-customer">
+                                <div class="reservation-avatar">
+                                    {{ reservation.customer_name|first|upper }}
+                                </div>
+                                <div>
+                                    <strong>{{ reservation.customer_name }}</strong>
+                                    <small>Table booking</small>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td>{{ reservation.customer_phone|default:"—" }}</td>
+
+                        <td>
+                            <span class="reservation-table-number">
+                                Table {{ reservation.table.table_number }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="reservation-date">
+                                {{ reservation.reservation_date|date:"d M Y" }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="reservation-time">
+                                {{ reservation.reservation_time|time:"h:i A" }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="reservation-guests">
+                                ♟ {{ reservation.guest_count }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="reservation-status {{ reservation.status|lower }}">
+                                {{ reservation.get_status_display }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <form
+                                method="post"
+                                action="{% url 'update_reservation_status' reservation.id %}"
+                                class="reservation-actions"
+                            >
+                                {% csrf_token %}
+
+                                <select name="status" aria-label="Reservation status">
+                                    {% for value, label in reservation.STATUS_CHOICES %}
+                                    <option value="{{ value }}" {% if reservation.status == value %}selected{% endif %}>
+                                        {{ label }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+
+                                <button type="submit" class="reservation-save">
+                                    Save
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="reservation-empty">
+                            <div class="reservation-empty-icon">▣</div>
+                            <strong>No reservations yet</strong>
+                            <p>Your customer bookings will appear here once created.</p>
+                            <a href="{% url 'create_reservation' %}" class="reservation-btn">
+                                + Create First Reservation
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</div>
+{% endblock %}
+
+

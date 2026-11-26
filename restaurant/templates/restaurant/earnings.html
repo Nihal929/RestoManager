@@ -1,0 +1,333 @@
+{% extends "restaurant/base.html" %}
+
+{% block title %}Earnings | RestoManager{% endblock %}
+{% block breadcrumb %}Earnings{% endblock %}
+{% block page_heading %}Earnings{% endblock %}
+
+{% block extra_css %}
+<style>
+    .earnings-header {
+        margin-bottom: 24px;
+    }
+
+    .earnings-header h1 {
+        margin: 0;
+        font-size: clamp(25px, 3vw, 32px);
+        font-weight: 800;
+        letter-spacing: -1.1px;
+    }
+
+    .earnings-header p {
+        margin: 8px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.7;
+        max-width: 720px;
+    }
+
+    .earnings-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 18px;
+    }
+
+    .earnings-card {
+        padding: 22px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--paper);
+        box-shadow: var(--shadow);
+    }
+
+    .earnings-card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .earnings-card-label {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 650;
+    }
+
+    .earnings-card-icon {
+        display: grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        flex-shrink: 0;
+        border-radius: 12px;
+        background: #e7f7ed;
+        color: var(--green);
+        font-size: 17px;
+        font-weight: 800;
+    }
+
+    .earnings-card:nth-child(2) .earnings-card-icon { background: #edf3ff; color: #4167bd; }
+    .earnings-card:nth-child(3) .earnings-card-icon { background: #fff3d8; color: #a85414; }
+    .earnings-card:nth-child(4) .earnings-card-icon { background: #f1eaff; color: #6a4bb5; }
+
+    .earnings-amount {
+        margin: 16px 0 0;
+        font-size: 30px;
+        font-weight: 850;
+        letter-spacing: -1px;
+    }
+
+    .earnings-card small {
+        display: block;
+        margin-top: 9px;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.6;
+    }
+
+    .earnings-alltime {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin-bottom: 26px;
+        padding: 20px 23px;
+        border-radius: 16px;
+        background: var(--sidebar);
+        color: white;
+        box-shadow: var(--shadow);
+    }
+
+    .earnings-alltime .label {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+        color: #c8b8af;
+    }
+
+    .earnings-alltime .amount {
+        margin-top: 6px;
+        font-size: 32px;
+        font-weight: 850;
+        letter-spacing: -1px;
+    }
+
+    .earnings-alltime .orders {
+        color: #c8b8af;
+        font-size: 12px;
+        text-align: right;
+    }
+
+    .earnings-alltime .orders strong {
+        display: block;
+        color: white;
+        font-size: 20px;
+    }
+
+    .earnings-panel {
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--paper);
+        box-shadow: var(--shadow);
+    }
+
+    .earnings-panel-header {
+        padding: 22px 23px;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .earnings-panel-header h2 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 800;
+    }
+
+    .earnings-panel-header p {
+        margin: 5px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .earnings-row {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        padding: 15px 23px;
+        border-bottom: 1px solid var(--line);
+        color: inherit;
+    }
+
+    .earnings-row:last-child {
+        border-bottom: 0;
+    }
+
+    .earnings-row:hover {
+        background: #fdfaf7;
+    }
+
+    .earnings-row-icon {
+        display: grid;
+        flex: 0 0 37px;
+        place-items: center;
+        width: 37px;
+        height: 37px;
+        border-radius: 10px;
+        background: #e7f7ed;
+        font-size: 16px;
+    }
+
+    .earnings-row-copy {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .earnings-row-copy h4 {
+        margin: 0;
+        font-size: 13px;
+    }
+
+    .earnings-row-copy p {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    .earnings-row-amount {
+        font-size: 14px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .earnings-empty {
+        padding: 45px 20px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    @media (max-width: 1100px) {
+        .earnings-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 560px) {
+        .earnings-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .earnings-alltime .orders {
+            text-align: left;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="earnings-page">
+
+    <div class="earnings-header">
+        <h1>Earnings</h1>
+        <p>
+            Your restaurant's earnings from <strong>completed orders only</strong> —
+            pending, preparing, served and cancelled orders are not counted,
+            because their bill is not final yet.
+        </p>
+    </div>
+
+    <div class="earnings-grid">
+        <div class="earnings-card">
+            <div class="earnings-card-top">
+                <span class="earnings-card-label">Today</span>
+                <span class="earnings-card-icon">₹</span>
+            </div>
+            <div class="earnings-amount">₹{{ today_stats.amount|floatformat:2 }}</div>
+            <small>{{ today_date|date:"d M Y" }} · {{ today_stats.orders }} completed order{{ today_stats.orders|pluralize }}</small>
+        </div>
+
+        <div class="earnings-card">
+            <div class="earnings-card-top">
+                <span class="earnings-card-label">This Week</span>
+                <span class="earnings-card-icon">₹</span>
+            </div>
+            <div class="earnings-amount">₹{{ week_stats.amount|floatformat:2 }}</div>
+            <small>Since Monday, {{ week_start|date:"d M" }} · {{ week_stats.orders }} completed order{{ week_stats.orders|pluralize }}</small>
+        </div>
+
+        <div class="earnings-card">
+            <div class="earnings-card-top">
+                <span class="earnings-card-label">This Month</span>
+                <span class="earnings-card-icon">₹</span>
+            </div>
+            <div class="earnings-amount">₹{{ month_stats.amount|floatformat:2 }}</div>
+            <small>{{ today_date|date:"F Y" }} · {{ month_stats.orders }} completed order{{ month_stats.orders|pluralize }}</small>
+        </div>
+
+        <div class="earnings-card">
+            <div class="earnings-card-top">
+                <span class="earnings-card-label">This Year</span>
+                <span class="earnings-card-icon">₹</span>
+            </div>
+            <div class="earnings-amount">₹{{ year_stats.amount|floatformat:2 }}</div>
+            <small>Year {{ today_date|date:"Y" }} · {{ year_stats.orders }} completed order{{ year_stats.orders|pluralize }}</small>
+        </div>
+    </div>
+
+    <div class="earnings-alltime">
+        <div>
+            <div class="label">All-Time Earnings</div>
+            <div class="amount">₹{{ all_time_stats.amount|floatformat:2 }}</div>
+        </div>
+        <div class="orders">
+            <strong>{{ all_time_stats.orders }}</strong>
+            completed orders in total
+        </div>
+    </div>
+
+    <section class="earnings-panel">
+        <div class="earnings-panel-header">
+            <h2>Payment Breakdown</h2>
+            <p>Completed orders only, split by how the customer paid — Cash, UPI or Card.</p>
+        </div>
+
+        {% for row in payment_breakdown %}
+        <div class="earnings-row">
+            <div class="earnings-row-icon">{{ row.icon }}</div>
+            <div class="earnings-row-copy">
+                <h4>{{ row.label }}</h4>
+                <p>Today: ₹{{ row.today_amount|floatformat:2 }} ({{ row.today_count }} order{{ row.today_count|pluralize }}) · All time: {{ row.all_count }} order{{ row.all_count|pluralize }}</p>
+            </div>
+            <span class="earnings-row-amount">₹{{ row.all_amount|floatformat:2 }}</span>
+        </div>
+        {% endfor %}
+    </section>
+
+    <section class="earnings-panel">
+        <div class="earnings-panel-header">
+            <h2>Recent Completed Orders</h2>
+            <p>The latest orders whose money is included in the earnings above. Click one to open its bill.</p>
+        </div>
+
+        {% for order in recent_completed %}
+        <a class="earnings-row" href="{% url 'order_receipt' order.id %}">
+            <div class="earnings-row-icon">🧾</div>
+            <div class="earnings-row-copy">
+                <h4>Order #{{ order.id }}{% if order.customer_name %} · {{ order.customer_name }}{% endif %}</h4>
+                <p>{% if order.table %}Table {{ order.table.table_number }} · {% endif %}{{ order.created_at|date:"d M Y, h:i A" }} · Completed</p>
+            </div>
+            <span class="earnings-row-amount">₹{{ order.total_amount|floatformat:2 }}</span>
+        </a>
+        {% empty %}
+        <div class="earnings-empty">
+            No completed orders yet.<br>
+            Earnings will appear here as soon as an order is marked Completed.
+        </div>
+        {% endfor %}
+    </section>
+
+</div>
+{% endblock %}

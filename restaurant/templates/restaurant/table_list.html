@@ -1,0 +1,563 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Table Management | RestoManager</title>
+
+    <style>
+        :root {
+            --bg: #f8f5f0;
+            --sidebar: #171717;
+            --card: #ffffff;
+            --text: #242424;
+            --muted: #858585;
+            --accent: #f07845;
+            --border: #ece7e1;
+            --green: #258653;
+            --red: #d64b43;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+        }
+
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 245px;
+            min-width: 245px;
+            background: var(--sidebar);
+            color: #fff;
+            padding: 28px 18px;
+        }
+
+        .brand {
+            font-size: 25px;
+            font-weight: 800;
+            margin: 0 10px 8px;
+        }
+
+        .brand span {
+            color: var(--accent);
+        }
+
+        .brand-subtitle {
+            font-size: 12px;
+            color: #aaa;
+            margin: 0 10px 35px;
+        }
+
+        .nav-label {
+            color: #888;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1.5px;
+            margin: 25px 10px 12px;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 13px 14px;
+            margin: 5px 0;
+            border-radius: 9px;
+            color: #c7c7c7;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: #30251f;
+            color: #ff956b;
+        }
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            padding: 35px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+        }
+
+        .page-title {
+            font-size: 30px;
+            font-weight: 800;
+            margin-bottom: 7px;
+        }
+
+        .page-subtitle {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 7px;
+            border: none;
+            border-radius: 9px;
+            padding: 12px 17px;
+            font-size: 13px;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .primary-btn {
+            background: var(--accent);
+            color: white;
+        }
+
+        .primary-btn:hover {
+            background: #dc6331;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 23px;
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: 800;
+        }
+
+        .stat-number.orange {
+            color: var(--accent);
+        }
+
+        .stat-number.green {
+            color: var(--green);
+        }
+
+        .stat-number.red {
+            color: var(--red);
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+        .section-heading h2 {
+            font-size: 21px;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .table-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .table-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px;
+            transition: 0.2s;
+        }
+
+        .table-card:hover {
+            border-color: #f3b49b;
+            box-shadow: 0 8px 25px #32200c0a;
+        }
+
+        .table-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        .table-icon {
+            width: 49px;
+            height: 49px;
+            border-radius: 13px;
+            display: grid;
+            place-items: center;
+            background: #fff0e9;
+            color: var(--accent);
+            font-size: 23px;
+        }
+
+        .status {
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .status.available {
+            background: #e7f7ed;
+            color: var(--green);
+        }
+
+        .status.occupied {
+            background: #fff0ed;
+            color: var(--red);
+        }
+
+        .table-name {
+            font-size: 19px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .table-capacity {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 22px;
+        }
+
+        .table-card-bottom {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding-top: 15px;
+            border-top: 1px solid var(--border);
+        }
+
+        .mini-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border);
+            background: #fff;
+            color: #333;
+            border-radius: 7px;
+            padding: 8px 10px;
+            font-size: 12px;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+
+        .mini-btn:hover {
+            background: #f7f4f0;
+        }
+
+        .edit-btn {
+            background: #fff0eb;
+            color: var(--accent);
+            border: 1px solid #ffd5c9;
+        }
+
+        .edit-btn:hover {
+            background: #ffe2d9;
+        }
+
+        .available-btn {
+            background: #e7f7ed;
+            border-color: #d2eddb;
+            color: var(--green);
+        }
+
+        .occupied-btn {
+            background: #fff0ed;
+            border-color: #f6d9d4;
+            color: var(--red);
+        }
+
+        .toggle-form {
+            margin-left: auto;
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            background: white;
+            border: 1px dashed #d9d0c6;
+            border-radius: 16px;
+            padding: 55px 20px;
+        }
+
+        .empty-icon {
+            font-size: 42px;
+            margin-bottom: 15px;
+        }
+
+        .empty-state h3 {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 1100px) {
+            .table-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .main {
+                padding: 25px;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .app {
+                display: block;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-width: 0;
+                padding: 18px;
+            }
+
+            .brand {
+                font-size: 22px;
+                margin-bottom: 3px;
+            }
+
+            .brand-subtitle {
+                margin-bottom: 15px;
+            }
+
+            .nav-label {
+                display: none;
+            }
+
+            .sidebar nav {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 5px;
+            }
+
+            .nav-link {
+                padding: 10px;
+                margin: 0;
+                font-size: 12px;
+            }
+
+            .main {
+                padding: 22px 16px;
+            }
+
+            .page-title {
+                font-size: 25px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .stat-card {
+                padding: 18px;
+            }
+
+            .table-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="app">
+
+    <aside class="sidebar">
+        <div class="brand">Resto<span>Manager</span></div>
+        <div class="brand-subtitle">Restaurant Management System</div>
+
+        <nav>
+            <div class="nav-label">MAIN MENU</div>
+            <a class="nav-link" href="{% url 'home' %}">▦ &nbsp; Dashboard</a>
+            <a class="nav-link" href="{% url 'menu_list' %}">☷ &nbsp; Menu Management</a>
+            <a class="nav-link" href="{% url 'order_list' %}">▤ &nbsp; Orders</a>
+            <a class="nav-link active" href="{% url 'table_list' %}">▦ &nbsp; Table Management</a>
+
+            <div class="nav-label">QUICK ACTIONS</div>
+            <a class="nav-link" href="{% url 'add_table' %}">＋ &nbsp; Add New Table</a>
+        </nav>
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <h1 class="page-title">Table Management</h1>
+                <p class="page-subtitle">
+                    Manage restaurant tables, seating capacity and availability.
+                </p>
+            </div>
+
+            <a href="{% url 'add_table' %}" class="btn primary-btn">
+                ＋ Add New Table
+            </a>
+        </header>
+
+        <section class="stats">
+
+            <div class="stat-card">
+                <div class="stat-label">Total Tables</div>
+                <div class="stat-number orange">{{ tables|length }}</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Available Tables</div>
+                <div class="stat-number green">
+                    {% for table in tables %}{% if table.is_available %}{{ forloop.counter0|add:0 }}{% endif %}{% endfor %}
+                    {% with available_count=0 %}
+                    {% endwith %}
+                </div>
+                <div class="stat-label">Availability is managed below</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Occupied / Unavailable</div>
+                <div class="stat-number red">
+                    {% for table in tables %}{% if not table.is_available %}{{ forloop.counter }}{% endif %}{% endfor %}
+                </div>
+                <div class="stat-label">Tables marked unavailable</div>
+            </div>
+
+        </section>
+
+        <section>
+            <div class="section-heading">
+                <div>
+                    <h2>Restaurant Tables</h2>
+                    <p>Use Edit to update a table's number or seating capacity.</p>
+                </div>
+            </div>
+
+            <div class="table-grid">
+
+                {% for table in tables %}
+
+                <article class="table-card">
+
+                    <div class="table-card-top">
+                        <div class="table-icon">▦</div>
+
+                        {% if table.is_available %}
+                            <span class="status available">● Available</span>
+                        {% else %}
+                            <span class="status occupied">● Unavailable</span>
+                        {% endif %}
+                    </div>
+
+                    <h3 class="table-name">Table {{ table.table_number }}</h3>
+
+                    <p class="table-capacity">
+                        ♙ &nbsp; Seating capacity: {{ table.capacity }} people
+                    </p>
+
+                    <div class="table-card-bottom">
+
+                        <a href="{% url 'edit_table' table.id %}"
+                           class="mini-btn edit-btn">
+                            ✎ Edit
+                        </a>
+
+                        <form method="post"
+                              action="{% url 'toggle_table_availability' table.id %}"
+                              class="toggle-form">
+                            {% csrf_token %}
+
+                            {% if table.is_available %}
+                                <button type="submit"
+                                        class="mini-btn occupied-btn">
+                                    Mark Unavailable
+                                </button>
+                            {% else %}
+                                <button type="submit"
+                                        class="mini-btn available-btn">
+                                    Mark Available
+                                </button>
+                            {% endif %}
+                        </form>
+
+                    </div>
+
+                </article>
+
+                {% empty %}
+
+                <div class="empty-state">
+                    <div class="empty-icon">▦</div>
+                    <h3>No Tables Added Yet</h3>
+                    <p>Add your first restaurant table to get started.</p>
+
+                    <a href="{% url 'add_table' %}"
+                       class="btn primary-btn">
+                        ＋ Add First Table
+                    </a>
+                </div>
+
+                {% endfor %}
+
+            </div>
+        </section>
+
+    </main>
+</div>
+</body>
+</html>
+
+

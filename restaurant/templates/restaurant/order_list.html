@@ -1,0 +1,1071 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Management | RestoManager</title>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+        :root {
+            --bg: #111210;
+            --sidebar: #171815;
+            --panel: #1c1d19;
+            --panel-light: #22231e;
+            --border: #30312a;
+            --text: #f5f1e9;
+            --muted: #96978c;
+            --accent: #ed4b2b;
+            --accent-hover: #ff6241;
+            --cream: #e8d9c4;
+            --green: #8ed6a0;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        a { color: inherit; text-decoration: none; }
+
+        button, select { font: inherit; }
+
+        .app {
+            display: grid;
+            grid-template-columns: 245px minmax(0, 1fr);
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            padding: 27px 18px;
+            background: var(--sidebar);
+            border-right: 1px solid var(--border);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 9px 34px;
+        }
+
+        .brand-icon {
+            display: grid;
+            place-items: center;
+            width: 43px;
+            height: 43px;
+            border-radius: 14px;
+            background: var(--accent);
+            color: white;
+            font-size: 23px;
+        }
+
+        .brand-name {
+            font-family: 'Manrope', sans-serif;
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: -.8px;
+        }
+
+        .brand-sub {
+            margin-top: 2px;
+            color: var(--muted);
+            font-size: 10px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .nav-label {
+            margin: 12px 0;
+            padding: 0 12px;
+            color: #77786e;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.8px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 5px;
+            padding: 12px 13px;
+            border-radius: 11px;
+            color: #a9aa9f;
+            font-size: 13px;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+        .nav-link:hover {
+            background: #24251f;
+            color: var(--text);
+        }
+
+        .nav-link.active {
+            background: #ed4b2b20;
+            color: #ff785d;
+            box-shadow: inset 3px 0 var(--accent);
+        }
+
+        .nav-icon {
+            width: 21px;
+            text-align: center;
+            font-size: 17px;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding: 20px 12px 0;
+        }
+
+        .sidebar-note {
+            padding: 15px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: #20211c;
+        }
+
+        .sidebar-note strong {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 12px;
+        }
+
+        .sidebar-note p {
+            margin: 0 0 13px;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        .admin-link {
+            color: var(--cream);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        /* Main layout */
+
+        .main {
+            min-width: 0;
+            padding: 0 34px 35px;
+        }
+
+        .topbar {
+            min-height: 83px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .breadcrumb {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .breadcrumb span { color: var(--text); }
+
+        .top-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .workspace-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 12px;
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            background: var(--panel);
+            color: #c9c9bd;
+            font-size: 11px;
+        }
+
+        .green-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--green);
+        }
+
+        .avatar {
+            display: grid;
+            place-items: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: #3d2d23;
+            color: var(--cream);
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .content {
+            max-width: 1500px;
+            margin: 0 auto;
+        }
+
+        .page-heading {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 22px;
+            padding: 34px 0 25px;
+        }
+
+        .eyebrow {
+            margin-bottom: 10px;
+            color: #ff795e;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+        }
+
+        h1, h2, h3, p { margin-top: 0; }
+
+        h1 {
+            margin-bottom: 9px;
+            font-family: 'Manrope', sans-serif;
+            font-size: clamp(28px, 3vw, 39px);
+            font-weight: 800;
+            letter-spacing: -1.5px;
+        }
+
+        h1 span { color: var(--accent); }
+
+        .subtitle {
+            margin-bottom: 0;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        /* Buttons */
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 41px;
+            padding: 10px 14px;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            background: var(--accent);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: .2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            background: var(--accent-hover);
+        }
+
+        .btn-secondary {
+            border-color: #393a31;
+            background: #22231e;
+            color: #e8e1d5;
+        }
+
+        .btn-secondary:hover {
+            background: #303129;
+        }
+
+        .btn-receipt {
+            min-height: 34px;
+            padding: 8px 10px;
+            border-color: #4a3426;
+            background: #30251e;
+            color: #f1c394;
+            font-size: 11px;
+        }
+
+        .btn-receipt:hover {
+            background: #463025;
+        }
+
+        /* Summary cards */
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            position: relative;
+            overflow: hidden;
+            min-height: 150px;
+            padding: 21px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: linear-gradient(145deg, #22231e, #1a1b17);
+        }
+
+        .summary-card::after {
+            position: absolute;
+            right: -25px;
+            bottom: -55px;
+            width: 135px;
+            height: 135px;
+            border: 1px solid #ffffff08;
+            border-radius: 50%;
+            content: "";
+        }
+
+        .summary-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .summary-label {
+            color: #b2b2a7;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .summary-icon {
+            display: grid;
+            place-items: center;
+            width: 37px;
+            height: 37px;
+            border: 1px solid #ffffff0c;
+            border-radius: 11px;
+            background: #ffffff08;
+            font-size: 17px;
+        }
+
+        .summary-value {
+            margin-top: 17px;
+            font-family: 'Manrope', sans-serif;
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: -1.2px;
+        }
+
+        .summary-note {
+            margin-top: 6px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .summary-card.orange .summary-icon {
+            background: #ed4b2b20;
+            color: #ff785d;
+        }
+
+        .summary-card.green .summary-icon {
+            background: #24402d;
+            color: var(--green);
+        }
+
+        .summary-card.cream .summary-icon {
+            background: #3b3022;
+            color: #e9c18d;
+        }
+
+        /* Orders table */
+
+        .orders-panel {
+            overflow: hidden;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: var(--panel);
+        }
+
+        .panel-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 22px 23px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .panel-heading h2 {
+            margin-bottom: 6px;
+            font-family: 'Manrope', sans-serif;
+            font-size: 17px;
+            letter-spacing: -.4px;
+        }
+
+        .panel-heading p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .record-count {
+            padding: 7px 10px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: #24251f;
+            color: #d9d4c8;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1150px;
+            border-collapse: collapse;
+        }
+
+        th {
+            padding: 14px 15px;
+            border-bottom: 1px solid var(--border);
+            background: #20211c;
+            color: #85867b;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-align: left;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 17px 15px;
+            border-bottom: 1px solid #30312a;
+            color: #e8e4db;
+            font-size: 12px;
+            vertical-align: top;
+        }
+
+        tbody tr { transition: background .18s; }
+
+        tbody tr:hover { background: #24251f; }
+
+        tbody tr:last-child td { border-bottom: none; }
+
+        .order-id {
+            display: inline-block;
+            margin-bottom: 7px;
+            color: #ff795e;
+            font-family: 'Manrope', sans-serif;
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .date-text {
+            color: var(--muted);
+            font-size: 10px;
+            line-height: 1.8;
+            white-space: nowrap;
+        }
+
+        .customer-name {
+            max-width: 155px;
+            margin-bottom: 5px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .small-text {
+            color: var(--muted);
+            font-size: 10px;
+            line-height: 1.6;
+        }
+
+        .table-number {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 9px;
+            border: 1px solid #3b3d31;
+            border-radius: 8px;
+            background: #272920;
+            color: #ded8c8;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .takeaway {
+            color: #d7b98e;
+            font-size: 11px;
+        }
+
+        .items-list {
+            min-width: 130px;
+            max-width: 230px;
+        }
+
+        .item-line {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 7px;
+            line-height: 1.5;
+        }
+
+        .item-line:last-child { margin-bottom: 0; }
+
+        .item-name {
+            max-width: 155px;
+            overflow-wrap: anywhere;
+        }
+
+        .item-quantity {
+            flex-shrink: 0;
+            color: #d4b184;
+            font-size: 10px;
+            white-space: nowrap;
+        }
+
+        .bill {
+            color: #f2d3a7;
+            font-family: 'Manrope', sans-serif;
+            font-size: 14px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        /* Status labels */
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 10px;
+            padding: 7px 9px;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .status-badge::before {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+            content: "";
+        }
+
+        .status-pending {
+            border-color: #5a4625;
+            background: #352b1c;
+            color: #edc16f;
+        }
+
+        .status-preparing {
+            border-color: #354a63;
+            background: #222e3d;
+            color: #91bfff;
+        }
+
+        .status-served {
+            border-color: #4b3c67;
+            background: #30263f;
+            color: #c5a4ff;
+        }
+
+        .status-completed {
+            border-color: #31553b;
+            background: #223329;
+            color: #8ed6a0;
+        }
+
+        .status-cancelled {
+            border-color: #61362e;
+            background: #3b2521;
+            color: #ff9a8a;
+        }
+
+        .status-form {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .status-select {
+            max-width: 125px;
+            min-height: 34px;
+            padding: 7px 8px;
+            border: 1px solid #414238;
+            border-radius: 8px;
+            outline: none;
+            background: #141511;
+            color: #e8e4db;
+            font-size: 11px;
+        }
+
+        .status-select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px #ed4b2b18;
+        }
+
+        .status-select option {
+            background: #1c1d19;
+            color: var(--text);
+        }
+
+        .update-btn {
+            min-height: 34px;
+            padding: 8px 10px;
+            font-size: 10px;
+        }
+
+        /* Empty state and footer */
+
+        .empty-cell {
+            padding: 0 !important;
+        }
+
+        .empty {
+            padding: 60px 20px;
+            text-align: center;
+        }
+
+        .empty-icon {
+            display: grid;
+            place-items: center;
+            width: 68px;
+            height: 68px;
+            margin: 0 auto 18px;
+            border: 1px solid #49352a;
+            border-radius: 22px;
+            background: #30251f;
+            color: #f2bd8c;
+            font-size: 29px;
+        }
+
+        .empty h3 {
+            margin-bottom: 9px;
+            font-family: 'Manrope', sans-serif;
+            font-size: 19px;
+        }
+
+        .empty p {
+            margin-bottom: 20px;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 25px;
+            padding-top: 19px;
+            border-top: 1px solid var(--border);
+            color: #74756b;
+            font-size: 10px;
+        }
+
+        @media (max-width: 1100px) {
+            .app { grid-template-columns: 205px minmax(0, 1fr); }
+            .main { padding-right: 22px; padding-left: 22px; }
+            .page-heading { align-items: flex-start; flex-direction: column; }
+        }
+
+        @media (max-width: 760px) {
+            .app { display: block; }
+
+            .sidebar {
+                padding: 15px;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .brand { padding: 0 5px 15px; }
+
+            .nav-label, .sidebar-bottom { display: none; }
+
+            .sidebar nav {
+                display: flex;
+                gap: 6px;
+                overflow-x: auto;
+                padding-bottom: 3px;
+            }
+
+            .nav-link {
+                flex: 0 0 auto;
+                margin: 0;
+                padding: 10px 12px;
+                font-size: 11px;
+            }
+
+            .nav-icon { width: auto; font-size: 14px; }
+
+            .main { padding: 0 16px 25px; }
+
+            .topbar { min-height: 65px; }
+
+            .summary-grid { gap: 10px; }
+
+            .summary-card { padding: 16px; }
+
+            .summary-value { font-size: 27px; }
+
+            .panel-heading { padding: 18px; }
+        }
+
+        @media (max-width: 500px) {
+            .top-right .workspace-pill { display: none; }
+
+            .summary-grid { grid-template-columns: 1fr; }
+
+            .summary-card { min-height: 125px; }
+
+            .header-actions { width: 100%; }
+
+            .header-actions .btn { flex: 1; }
+
+            .footer { flex-direction: column; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="app">
+
+    <aside class="sidebar">
+        <a href="/" class="brand">
+            <div class="brand-icon">✳</div>
+            <div>
+                <div class="brand-name">RestoManager</div>
+                <div class="brand-sub">Restaurant POS</div>
+            </div>
+        </a>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <nav>
+            <a class="nav-link" href="/">
+                <span class="nav-icon">▦</span> Dashboard
+            </a>
+
+            <a class="nav-link" href="{% url 'menu_list' %}">
+                <span class="nav-icon">♨</span> Menu Management
+            </a>
+
+            <a class="nav-link active" href="{% url 'order_list' %}">
+                <span class="nav-icon">▤</span> Orders
+            </a>
+
+            <a class="nav-link" href="{% url 'table_list' %}">
+                <span class="nav-icon">▦</span> Dining Tables
+            </a>
+        </nav>
+
+        <div class="nav-label">MANAGEMENT</div>
+
+        <nav>
+            <a class="nav-link" href="{% url 'category_list' %}">
+                <span class="nav-icon">◈</span> Categories
+            </a>
+
+            <a class="nav-link" href="/admin/">
+                <span class="nav-icon">⚙</span> Administration
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-note">
+                <strong>Order workspace</strong>
+                <p>Manage order progress, table service and customer bills.</p>
+                <a class="admin-link" href="{% url 'create_order' %}">+ Create an order</a>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div class="breadcrumb">
+                Workspace &nbsp;/&nbsp; <span>Order Management</span>
+            </div>
+
+            <div class="top-right">
+                <div class="workspace-pill">
+                    <span class="green-dot"></span>
+                    Restaurant workspace
+                </div>
+                <div class="avatar">RM</div>
+            </div>
+        </header>
+
+        <div class="content">
+
+            <section class="page-heading">
+                <div>
+                    <div class="eyebrow">RESTAURANT OPERATIONS · ORDERS</div>
+                    <h1>Order management<span>.</span></h1>
+                    <p class="subtitle">
+                        Keep service running smoothly, track every order and manage bills.
+                    </p>
+                </div>
+
+                <div class="header-actions">
+                    <a class="btn btn-secondary" href="/">
+                        ← Dashboard
+                    </a>
+                    <a class="btn" href="{% url 'create_order' %}">
+                        + Create Order
+                    </a>
+                </div>
+            </section>
+
+            <section class="summary-grid">
+
+                <div class="summary-card orange">
+                    <div class="summary-top">
+                        <div class="summary-label">Total Orders</div>
+                        <div class="summary-icon">▤</div>
+                    </div>
+                    <div class="summary-value">{{ total_orders|default:0 }}</div>
+                    <div class="summary-note">All recorded restaurant orders</div>
+                </div>
+
+                <div class="summary-card green">
+                    <div class="summary-top">
+                        <div class="summary-label">Active Orders</div>
+                        <div class="summary-icon">◷</div>
+                    </div>
+                    <div class="summary-value">{{ active_orders|default:0 }}</div>
+                    <div class="summary-note">Orders still being processed</div>
+                </div>
+
+                <div class="summary-card cream">
+                    <div class="summary-top">
+                        <div class="summary-label">Order Workflow</div>
+                        <div class="summary-icon">✓</div>
+                    </div>
+                    <div class="summary-value" style="font-size:25px;">Service</div>
+                    <div class="summary-note">Update order statuses and open bills</div>
+                </div>
+
+            </section>
+
+            <section class="orders-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h2>All restaurant orders</h2>
+                        <p>Review order details and update the service status.</p>
+                    </div>
+
+                    <div class="record-count">
+                        {{ total_orders|default:0 }} order{{ total_orders|pluralize }}
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Order</th>
+                                <th>Customer</th>
+                                <th>Table</th>
+                                <th>Items</th>
+                                <th>Total bill</th>
+                                <th>Payment</th>
+                                <th>Status & update</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for order in orders %}
+                            <tr>
+                                <td>
+                                    <div class="order-id">#{{ order.id }}</div>
+                                    <div class="date-text">
+                                        {{ order.created_at|date:"d M Y" }}<br>
+                                        {{ order.created_at|date:"h:i A" }}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="customer-name">
+                                        {{ order.customer_name|default:"Walk-in Customer" }}
+                                    </div>
+                                    <div class="small-text">Customer</div>
+                                </td>
+
+                                <td>
+                                    {% if order.table %}
+                                        <span class="table-number">
+                                            ▦ Table {{ order.table.table_number }}
+                                        </span>
+                                    {% else %}
+                                        <span class="takeaway">Takeaway</span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    <div class="items-list">
+                                        {% for item in order.items.all %}
+                                            <div class="item-line">
+                                                <span class="item-name">
+                                                    {{ item.menu_item.name }}
+                                                </span>
+                                                <span class="item-quantity">
+                                                    × {{ item.quantity }}
+                                                </span>
+                                            </div>
+                                        {% empty %}
+                                            <span class="small-text">No items added</span>
+                                        {% endfor %}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span class="bill">
+                                        ₹{{ order.total_amount|floatformat:2 }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {{ order.get_payment_method_display }}
+                                </td>
+
+                                <td>
+                                    <div>
+                                        <span class="status-badge status-{{ order.status }}">
+                                            {{ order.get_status_display }}
+                                        </span>
+                                    </div>
+
+                                    <form
+                                        method="POST"
+                                        action="{% url 'update_order_status' order.id %}"
+                                        class="status-form"
+                                    >
+                                        {% csrf_token %}
+
+                                        <select
+                                            name="status"
+                                            class="status-select"
+                                            aria-label="Update status for order {{ order.id }}"
+                                        >
+                                            <option value="pending"
+                                                {% if order.status == "pending" %}selected{% endif %}>
+                                                Pending
+                                            </option>
+
+                                            <option value="preparing"
+                                                {% if order.status == "preparing" %}selected{% endif %}>
+                                                Preparing
+                                            </option>
+
+                                            <option value="served"
+                                                {% if order.status == "served" %}selected{% endif %}>
+                                                Served
+                                            </option>
+
+                                            <option value="completed"
+                                                {% if order.status == "completed" %}selected{% endif %}>
+                                                Completed
+                                            </option>
+
+                                            <option value="cancelled"
+                                                {% if order.status == "cancelled" %}selected{% endif %}>
+                                                Cancelled
+                                            </option>
+                                        </select>
+
+                                        <button type="submit" class="btn update-btn">
+                                            Update
+                                        </button>
+                                    </form>
+                                </td>
+
+                                <td>
+                                    <div style="display:grid; gap:6px;">
+                                        <a
+                                            class="btn btn-receipt"
+                                            href="{% url 'order_receipt' order.id %}"
+                                        >
+                                            View Bill ↗
+                                        </a>
+
+                                        {% if order.status == "pending" or order.status == "preparing" or order.status == "served" %}
+                                        <a
+                                            class="btn btn-receipt"
+                                            href="{% url 'edit_order' order.id %}"
+                                        >
+                                            ✎ Edit Items
+                                        </a>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="empty-cell">
+                                    <div class="empty">
+                                        <div class="empty-icon">▤</div>
+                                        <h3>No orders yet</h3>
+                                        <p>
+                                            Your order list is empty. Create your first order
+                                            to start managing restaurant service.
+                                        </p>
+                                        <a class="btn" href="{% url 'create_order' %}">
+                                            + Create First Order
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+            </section>
+
+            <footer class="footer">
+                <span>© 2026 RestoManager · Restaurant Management System</span>
+                <span>Order tracking & billing workspace</span>
+            </footer>
+
+        </div>
+    </main>
+</div>
+</body>
+</html>
+
+
+
+

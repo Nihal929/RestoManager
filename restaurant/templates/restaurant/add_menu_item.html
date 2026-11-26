@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Menu Item | RestoManager</title>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+        :root {
+            --bg: #111210;
+            --sidebar: #171815;
+            --panel: #1c1d19;
+            --panel2: #24251f;
+            --border: #30312a;
+            --text: #f5f1e9;
+            --muted: #96978c;
+            --accent: #ed4b2b;
+            --accent-hover: #ff6241;
+            --cream: #e8d9c4;
+            --green: #8ed6a0;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .app {
+            display: grid;
+            grid-template-columns: 245px minmax(0, 1fr);
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+
+        .sidebar {
+            background: var(--sidebar);
+            border-right: 1px solid var(--border);
+            padding: 28px 18px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 9px 34px;
+        }
+
+        .brand-icon {
+            width: 43px;
+            height: 43px;
+            display: grid;
+            place-items: center;
+            border-radius: 14px;
+            background: var(--accent);
+            color: white;
+            font-size: 23px;
+        }
+
+        .brand-name {
+            font-family: 'Manrope', sans-serif;
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: -.8px;
+        }
+
+        .brand-sub {
+            margin-top: 2px;
+            color: var(--muted);
+            font-size: 10px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .nav-label {
+            padding: 0 12px;
+            margin: 12px 0;
+            color: #77786e;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.8px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 5px;
+            padding: 12px 13px;
+            border-radius: 11px;
+            color: #a9aa9f;
+            font-size: 13px;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+        .nav-link:hover {
+            background: var(--panel2);
+            color: var(--text);
+        }
+
+        .nav-link.active {
+            background: #ed4b2b20;
+            color: #ff785d;
+            box-shadow: inset 3px 0 var(--accent);
+        }
+
+        .nav-icon {
+            width: 21px;
+            text-align: center;
+            font-size: 17px;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding: 20px 12px 0;
+        }
+
+        .sidebar-note {
+            padding: 15px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: #20211c;
+        }
+
+        .sidebar-note strong {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 12px;
+        }
+
+        .sidebar-note p {
+            margin: 0 0 13px;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        .admin-link {
+            color: var(--cream);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        /* Main layout */
+
+        .main {
+            min-width: 0;
+            padding: 0 35px 40px;
+        }
+
+        .topbar {
+            min-height: 83px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .breadcrumb {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .breadcrumb span {
+            color: var(--text);
+        }
+
+        .top-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 12px;
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            background: var(--panel);
+            color: #c9c9bd;
+            font-size: 11px;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--green);
+        }
+
+        .avatar {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            background: #3d2d23;
+            color: var(--cream);
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .content {
+            max-width: 1120px;
+            margin: 0 auto;
+        }
+
+        .page-heading {
+            padding: 35px 0 24px;
+        }
+
+        .eyebrow {
+            margin-bottom: 10px;
+            color: #ff795e;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+        }
+
+        h1, h2, h3, p {
+            margin-top: 0;
+        }
+
+        h1 {
+            margin-bottom: 9px;
+            font-family: 'Manrope', sans-serif;
+            font-size: clamp(28px, 3vw, 38px);
+            font-weight: 800;
+            letter-spacing: -1.5px;
+            line-height: 1.2;
+        }
+
+        h1 span {
+            color: var(--accent);
+        }
+
+        .subtitle {
+            margin-bottom: 0;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        /* Form card */
+
+        .form-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 285px;
+            align-items: start;
+            gap: 22px;
+        }
+
+        .form-card {
+            overflow: hidden;
+            border: 1px solid var(--border);
+            border-radius: 17px;
+            background: var(--panel);
+        }
+
+        .card-heading {
+            padding: 22px 25px;
+            border-bottom: 1px solid var(--border);
+            background: linear-gradient(110deg, #24231d, #1c1d19);
+        }
+
+        .card-heading h2 {
+            margin-bottom: 6px;
+            font-family: 'Manrope', sans-serif;
+            font-size: 17px;
+            letter-spacing: -.4px;
+        }
+
+        .card-heading p {
+            margin-bottom: 0;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        .form-body {
+            padding: 25px;
+        }
+
+        .field {
+            margin-bottom: 22px;
+        }
+
+        .field label,
+        .field-label {
+            display: block;
+            margin-bottom: 9px;
+            color: #e9e4da;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .required {
+            color: #ff795e;
+        }
+
+        .field-hint {
+            margin-top: 7px;
+            color: #818277;
+            font-size: 10px;
+            line-height: 1.6;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select,
+        textarea {
+            display: block;
+            width: 100%;
+            min-height: 45px;
+            padding: 12px 13px;
+            border: 1px solid #393a31;
+            border-radius: 10px;
+            outline: none;
+            background: #141511;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 12px;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        select {
+            cursor: pointer;
+        }
+
+        select option {
+            background: #1c1d19;
+            color: var(--text);
+        }
+
+        textarea {
+            min-height: 105px;
+            resize: vertical;
+            line-height: 1.7;
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: #727368;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #c34c33;
+            box-shadow: 0 0 0 3px #ed4b2b15;
+        }
+
+        .two-columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .price-wrap {
+            position: relative;
+        }
+
+        .currency {
+            position: absolute;
+            top: 50%;
+            left: 14px;
+            transform: translateY(-50%);
+            color: #e8bc85;
+            font-size: 13px;
+            font-weight: 800;
+            pointer-events: none;
+        }
+
+        .price-wrap input {
+            padding-left: 32px;
+        }
+
+        /* Availability */
+
+        .availability-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 15px;
+            border: 1px solid #35372d;
+            border-radius: 12px;
+            background: #20211b;
+        }
+
+        .availability-copy {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .availability-icon {
+            width: 39px;
+            height: 39px;
+            flex: 0 0 39px;
+            display: grid;
+            place-items: center;
+            border-radius: 11px;
+            background: #26392a;
+            color: var(--green);
+            font-size: 18px;
+        }
+
+        .availability-copy strong {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 12px;
+        }
+
+        .availability-copy small {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            line-height: 1.5;
+        }
+
+        .switch {
+            position: relative;
+            width: 43px;
+            height: 24px;
+            flex: 0 0 43px;
+        }
+
+        .switch input {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+        }
+
+        .slider {
+            position: absolute;
+            inset: 0;
+            border: 1px solid #4a4b40;
+            border-radius: 30px;
+            background: #3b3c33;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .slider::before {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #c3c3b7;
+            content: "";
+            transition: .2s;
+        }
+
+        .switch input:checked + .slider {
+            background: #28643b;
+            border-color: #438b55;
+        }
+
+        .switch input:checked + .slider::before {
+            transform: translateX(19px);
+            background: #a8f0b8;
+        }
+
+        .switch input:focus-visible + .slider {
+            outline: 2px solid var(--accent);
+            outline-offset: 3px;
+        }
+
+        .form-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            padding-top: 23px;
+            border-top: 1px solid var(--border);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 43px;
+            padding: 11px 17px;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            transition: .2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+        }
+
+        .btn-secondary {
+            border-color: #3b3c33;
+            background: #292a24;
+            color: #e9e4da;
+        }
+
+        .btn-secondary:hover {
+            background: #35362e;
+        }
+
+        /* Right-hand guide */
+
+        .side-column {
+            display: grid;
+            gap: 16px;
+        }
+
+        .preview-card,
+        .tips-card {
+            overflow: hidden;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: var(--panel);
+        }
+
+        .preview-top {
+            min-height: 160px;
+            display: grid;
+            place-items: center;
+            border-bottom: 1px solid #46372a;
+            background:
+                radial-gradient(circle at 50% 50%, #71412b 0, #38291e 35%, #26221b 72%);
+        }
+
+        .preview-plate {
+            width: 104px;
+            height: 104px;
+            display: grid;
+            place-items: center;
+            border: 7px solid #d6c8b1;
+            border-radius: 50%;
+            background: #eee4d1;
+            box-shadow: 0 10px 25px #00000040;
+            font-size: 43px;
+        }
+
+        .preview-content {
+            padding: 19px;
+        }
+
+        .preview-tag {
+            color: #ff795e;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .preview-content h3 {
+            margin: 9px 0 7px;
+            font-family: 'Manrope', sans-serif;
+            font-size: 17px;
+            overflow-wrap: anywhere;
+        }
+
+        .preview-content p {
+            margin-bottom: 14px;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+        }
+
+        .preview-price {
+            color: #f1d0a3;
+            font-family: 'Manrope', sans-serif;
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        .preview-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            margin-top: 13px;
+            padding: 7px 9px;
+            border: 1px solid #2c4935;
+            border-radius: 8px;
+            background: #203127;
+            color: var(--green);
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .tips-card {
+            padding: 20px;
+        }
+
+        .tips-card h3 {
+            margin-bottom: 15px;
+            font-family: 'Manrope', sans-serif;
+            font-size: 14px;
+        }
+
+        .tip {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .tip:last-child {
+            margin-bottom: 0;
+        }
+
+        .tip-icon {
+            width: 28px;
+            height: 28px;
+            flex: 0 0 28px;
+            display: grid;
+            place-items: center;
+            border-radius: 9px;
+            background: #30251f;
+            color: #f1bb8e;
+            font-size: 13px;
+        }
+
+        .tip strong {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 11px;
+        }
+
+        .tip p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 10px;
+            line-height: 1.6;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 24px;
+            color: #c8c1b3;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .back-link:hover {
+            color: #ff795e;
+        }
+
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 32px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            color: #74756b;
+            font-size: 10px;
+        }
+
+        @media (max-width: 1050px) {
+            .app {
+                grid-template-columns: 205px minmax(0, 1fr);
+            }
+
+            .main {
+                padding: 0 23px 30px;
+            }
+
+            .form-layout {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .side-column {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 700px) {
+            .app {
+                display: block;
+            }
+
+            .sidebar {
+                padding: 15px;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .brand {
+                padding: 0 5px 15px;
+            }
+
+            .nav-label,
+            .sidebar-bottom {
+                display: none;
+            }
+
+            .sidebar nav {
+                display: flex;
+                gap: 6px;
+                overflow-x: auto;
+                padding-bottom: 3px;
+            }
+
+            .nav-link {
+                flex: 0 0 auto;
+                margin: 0;
+                padding: 10px 12px;
+                font-size: 11px;
+            }
+
+            .nav-icon {
+                width: auto;
+                font-size: 14px;
+            }
+
+            .main {
+                padding: 0 16px 25px;
+            }
+
+            .topbar {
+                min-height: 65px;
+            }
+
+            .page-heading {
+                padding: 27px 0 21px;
+            }
+
+            .form-body {
+                padding: 19px;
+            }
+
+            .card-heading {
+                padding: 19px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .top-right .status-pill {
+                display: none;
+            }
+
+            .two-columns,
+            .side-column {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .side-column {
+                gap: 15px;
+            }
+
+            .form-actions .btn {
+                flex: 1 1 auto;
+            }
+
+            .footer {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="app">
+
+    <aside class="sidebar">
+        <a href="/" class="brand">
+            <div class="brand-icon">✳</div>
+            <div>
+                <div class="brand-name">RestoManager</div>
+                <div class="brand-sub">Restaurant POS</div>
+            </div>
+        </a>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <nav>
+            <a class="nav-link" href="/">
+                <span class="nav-icon">▦</span> Dashboard
+            </a>
+
+            <a class="nav-link active" href="{% url 'menu_list' %}">
+                <span class="nav-icon">♨</span> Menu Management
+            </a>
+
+            <a class="nav-link" href="{% url 'order_list' %}">
+                <span class="nav-icon">▤</span> Orders
+            </a>
+
+            <a class="nav-link" href="{% url 'table_list' %}">
+                <span class="nav-icon">▦</span> Dining Tables
+            </a>
+        </nav>
+
+        <div class="nav-label">MANAGEMENT</div>
+
+        <nav>
+            <a class="nav-link" href="{% url 'category_list' %}">
+                <span class="nav-icon">◈</span> Categories
+            </a>
+
+            <a class="nav-link" href="/admin/">
+                <span class="nav-icon">⚙</span> Administration
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-note">
+                <strong>Menu workspace</strong>
+                <p>Add your dishes, organise categories and set accurate prices.</p>
+                <a class="admin-link" href="{% url 'menu_list' %}">← Back to menu</a>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div class="breadcrumb">
+                Workspace&nbsp; / &nbsp;
+                <a href="{% url 'menu_list' %}">Menu Management</a>
+                &nbsp; / &nbsp;<span>Add Menu Item</span>
+            </div>
+
+            <div class="top-right">
+                <div class="status-pill">
+                    <span class="status-dot"></span>
+                    Management workspace
+                </div>
+                <div class="avatar">RM</div>
+            </div>
+        </header>
+
+        <div class="content">
+
+            <section class="page-heading">
+                <div class="eyebrow">YOUR RESTAURANT · MENU STUDIO</div>
+                <h1>Add a new dish<span>.</span></h1>
+                <p class="subtitle">
+                    Give your next customer favourite a place on the menu.
+                </p>
+            </section>
+
+            <div class="form-layout">
+
+                <section class="form-card">
+                    <div class="card-heading">
+                        <h2>Dish details</h2>
+                        <p>Fill in the details below to add a menu item to your restaurant.</p>
+                    </div>
+
+                    <form method="POST" id="addMenuForm" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <div class="form-body">
+
+                            <div class="field">
+                                <label for="name">
+                                    Item name <span class="required">*</span>
+                                </label>
+                                <input
+                                    type="text"
+                                    id="name"
+                                    name="name"
+                                    placeholder="e.g. Paneer Tikka Masala"
+                                    maxlength="150"
+                                    autocomplete="off"
+                                    required
+                                >
+                                <div class="field-hint">
+                                    Choose a clear name that customers can recognise.
+                                </div>
+                            </div>
+
+                            <div class="field">
+                                <label for="category">
+                                    Category <span class="required">*</span>
+                                </label>
+                                <select id="category" name="category" required>
+                                    <option value="">Select a category</option>
+                                    {% for category in categories %}
+                                        <option value="{{ category.id }}">{{ category.name }}</option>
+                                    {% endfor %}
+                                </select>
+                                <div class="field-hint">
+                                    Select the category this dish belongs to.
+                                </div>
+                            </div>
+
+                            <div class="field">
+                                <label for="description">Dish description</label>
+                                <textarea
+                                    id="description"
+                                    name="description"
+                                    rows="4"
+                                    placeholder="Describe the ingredients, flavours or what makes this dish special..."
+                                ></textarea>
+                                <div class="field-hint">
+                                    A short description helps staff identify the dish.
+                                </div>
+                            </div>
+
+                            <div class="two-columns">
+                                <div class="field">
+                                    <label for="price">
+                                        Price <span class="required">*</span>
+                                    </label>
+                                    <div class="price-wrap">
+                                        <span class="currency">₹</span>
+                                        <input
+                                            type="number"
+                                            id="price"
+                                            name="price"
+                                            min="0.01"
+                                            step="0.01"
+                                            placeholder="0.00"
+                                            required
+                                        >
+                                    </div>
+                                    <div class="field-hint">Enter the selling price in rupees.</div>
+                                </div>
+
+                                <div class="field">
+                                    <label>Currency</label>
+                                    <div style="min-height:45px;display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--border);border-radius:10px;background:#20211b;color:var(--cream);font-size:12px;">
+                                        <span style="font-size:18px;">₹</span>
+                                        Indian Rupee (INR)
+                                    </div>
+                                    <div class="field-hint">Prices will be shown in ₹.</div>
+                                </div>
+                            </div>
+
+                            <div class="field">
+                                <label for="image">Dish photo</label>
+                                <input
+                                    type="file"
+                                    id="image"
+                                    name="image"
+                                    accept="image/*"
+                                >
+                                <div class="field-hint">
+                                    Optional. Upload a photo of the dish (JPG or PNG).
+                                </div>
+                            </div>
+
+                            <div class="field">
+                                <span class="field-label">Availability</span>
+
+                                <div class="availability-box">
+                                    <div class="availability-copy">
+                                        <div class="availability-icon">✓</div>
+                                        <div>
+                                            <strong>Available for customers</strong>
+                                            <small>Enable this when the dish can be ordered.</small>
+                                        </div>
+                                    </div>
+
+                                    <label class="switch" aria-label="Available for customers">
+                                        <input
+                                            type="checkbox"
+                                            name="is_available"
+                                            id="is_available"
+                                            checked
+                                        >
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="form-actions">
+                                <button class="btn btn-primary" type="submit">
+                                    <span>＋</span> Save Menu Item
+                                </button>
+
+                                <a class="btn btn-secondary" href="{% url 'menu_list' %}">
+                                    Cancel
+                                </a>
+                            </div>
+
+                        </div>
+                    </form>
+                </section>
+
+                <aside class="side-column">
+
+                    <section class="preview-card">
+                        <div class="preview-top">
+                            <div class="preview-plate">🍲</div>
+                        </div>
+
+                        <div class="preview-content">
+                            <div class="preview-tag">MENU PREVIEW</div>
+                            <h3 id="previewName">Your new dish</h3>
+                            <p id="previewDescription">
+                                Your dish description will appear here.
+                            </p>
+                            <div class="preview-price" id="previewPrice">₹0.00</div>
+                            <div class="preview-status" id="previewStatus">
+                                <span>●</span> Available
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="tips-card">
+                        <h3>✦ &nbsp; Quick tips</h3>
+
+                        <div class="tip">
+                            <div class="tip-icon">✎</div>
+                            <div>
+                                <strong>Use a clear name</strong>
+                                <p>Make it easy for staff to recognise the correct dish.</p>
+                            </div>
+                        </div>
+
+                        <div class="tip">
+                            <div class="tip-icon">₹</div>
+                            <div>
+                                <strong>Double-check the price</strong>
+                                <p>Enter the selling price in Indian rupees.</p>
+                            </div>
+                        </div>
+
+                        <div class="tip">
+                            <div class="tip-icon">✓</div>
+                            <div>
+                                <strong>Keep availability updated</strong>
+                                <p>Untick availability when a dish cannot be ordered.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                </aside>
+            </div>
+
+            <a class="back-link" href="{% url 'menu_list' %}">
+                ← Back to Menu Management
+            </a>
+
+            <footer class="footer">
+                <span>© 2026 RestoManager · Restaurant Management System</span>
+                <span>Made for better restaurant operations.</span>
+            </footer>
+
+        </div>
+    </main>
+</div>
+
+<script>
+    (function () {
+        const nameInput = document.getElementById("name");
+        const descriptionInput = document.getElementById("description");
+        const priceInput = document.getElementById("price");
+        const availableInput = document.getElementById("is_available");
+
+        const previewName = document.getElementById("previewName");
+        const previewDescription = document.getElementById("previewDescription");
+        const previewPrice = document.getElementById("previewPrice");
+        const previewStatus = document.getElementById("previewStatus");
+
+        function updatePreview() {
+            const name = nameInput.value.trim();
+            const description = descriptionInput.value.trim();
+            const price = Number(priceInput.value);
+
+            previewName.textContent = name || "Your new dish";
+            previewDescription.textContent =
+                description || "Your dish description will appear here.";
+
+            previewPrice.textContent =
+                priceInput.value !== "" && Number.isFinite(price) && price >= 0
+                    ? "₹" + price.toFixed(2)
+                    : "₹0.00";
+
+            if (availableInput.checked) {
+                previewStatus.innerHTML = "<span>●</span> Available";
+                previewStatus.style.color = "#8ed6a0";
+                previewStatus.style.background = "#203127";
+                previewStatus.style.borderColor = "#2c4935";
+            } else {
+                previewStatus.innerHTML = "<span>●</span> Unavailable";
+                previewStatus.style.color = "#ff9a8a";
+                previewStatus.style.background = "#382622";
+                previewStatus.style.borderColor = "#52312a";
+            }
+        }
+
+        nameInput.addEventListener("input", updatePreview);
+        descriptionInput.addEventListener("input", updatePreview);
+        priceInput.addEventListener("input", updatePreview);
+        availableInput.addEventListener("change", updatePreview);
+
+        updatePreview();
+    })();
+</script>
+
+</body>
+</html>

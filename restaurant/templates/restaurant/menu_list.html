@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu Management | RestoManager</title>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+        :root {
+            --bg: #111210;
+            --sidebar: #171815;
+            --panel: #1c1d19;
+            --panel-hover: #24251f;
+            --border: #30312a;
+            --text: #f5f1e9;
+            --muted: #96978c;
+            --accent: #ed4b2b;
+            --accent-hover: #ff6241;
+            --cream: #e8d9c4;
+            --green: #8ed6a0;
+            --red: #ff8a78;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button, input {
+            font: inherit;
+        }
+
+        .app {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 245px minmax(0, 1fr);
+        }
+
+        /* Sidebar */
+
+        .sidebar {
+            background: var(--sidebar);
+            border-right: 1px solid var(--border);
+            padding: 29px 18px;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 9px 34px;
+        }
+
+        .brand-icon {
+            width: 43px;
+            height: 43px;
+            background: var(--accent);
+            color: white;
+            border-radius: 14px;
+            display: grid;
+            place-items: center;
+            font-size: 23px;
+        }
+
+        .brand-name {
+            font-family: 'Manrope', sans-serif;
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: -0.8px;
+        }
+
+        .brand-sub {
+            font-size: 10px;
+            color: var(--muted);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        .nav-label {
+            font-size: 10px;
+            letter-spacing: 1.8px;
+            font-weight: 700;
+            color: #77786e;
+            padding: 0 12px;
+            margin: 12px 0 12px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 13px;
+            margin-bottom: 5px;
+            border-radius: 11px;
+            color: #a9aa9f;
+            font-size: 13px;
+            font-weight: 600;
+            transition: .2s ease;
+        }
+
+        .nav-link:hover {
+            background: var(--panel-hover);
+            color: var(--text);
+        }
+
+        .nav-link.active {
+            background: rgba(237, 75, 43, .13);
+            color: #ff785d;
+            box-shadow: inset 3px 0 var(--accent);
+        }
+
+        .nav-icon {
+            width: 21px;
+            text-align: center;
+            font-size: 17px;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding: 18px 12px 0;
+        }
+
+        .sidebar-note {
+            border: 1px solid var(--border);
+            background: #20211c;
+            border-radius: 14px;
+            padding: 15px;
+        }
+
+        .sidebar-note strong {
+            display: block;
+            font-size: 12px;
+            margin-bottom: 6px;
+        }
+
+        .sidebar-note p {
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.6;
+            margin: 0 0 13px;
+        }
+
+        .admin-link {
+            color: var(--cream);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        /* Main area */
+
+        .main {
+            min-width: 0;
+            padding: 0 35px 40px;
+        }
+
+        .topbar {
+            min-height: 83px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+        }
+
+        .breadcrumb {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .breadcrumb span {
+            color: var(--text);
+        }
+
+        .top-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 12px;
+            border: 1px solid var(--border);
+            background: var(--panel);
+            border-radius: 30px;
+            font-size: 11px;
+            color: #c9c9bd;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 10px #8ed6a055;
+        }
+
+        .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: #3d2d23;
+            color: var(--cream);
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+            font-size: 13px;
+        }
+
+        .page {
+            max-width: 1450px;
+            margin: 0 auto;
+        }
+
+        .page-heading {
+            padding: 35px 0 25px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 22px;
+            flex-wrap: wrap;
+        }
+
+        .eyebrow {
+            color: #ff795e;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2.5px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        h1, h2, h3, p {
+            margin-top: 0;
+        }
+
+        h1 {
+            font-family: 'Manrope', sans-serif;
+            font-size: clamp(27px, 3vw, 38px);
+            letter-spacing: -1.7px;
+            line-height: 1.2;
+            margin-bottom: 9px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+            margin-bottom: 0;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            padding: 11px 16px;
+            cursor: pointer;
+            white-space: nowrap;
+            font-size: 12px;
+            font-weight: 700;
+            transition: background .2s, transform .2s, border-color .2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn-primary {
+            color: white;
+            background: var(--accent);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+        }
+
+        .btn-secondary {
+            color: #e9e4da;
+            background: #292a24;
+            border-color: #3b3c33;
+        }
+
+        .btn-secondary:hover {
+            background: #35362e;
+        }
+
+        .btn-delete {
+            color: #ff9a8a;
+            background: rgba(237, 75, 43, .09);
+            border-color: rgba(237, 75, 43, .2);
+        }
+
+        .btn-delete:hover {
+            background: rgba(237, 75, 43, .17);
+        }
+
+        /* Intro banner */
+
+        .hero {
+            position: relative;
+            overflow: hidden;
+            min-height: 175px;
+            border: 1px solid #4b3428;
+            border-radius: 18px;
+            padding: 27px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            background:
+                radial-gradient(ellipse at 85% 50%, #783b272c 0, transparent 38%),
+                linear-gradient(110deg, #29221b, #201e19 70%, #2b211b);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 600px;
+        }
+
+        .hero-tag {
+            color: #ff987f;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .hero h2 {
+            font-family: 'Manrope', sans-serif;
+            font-size: clamp(21px, 2.5vw, 29px);
+            letter-spacing: -1px;
+            margin-bottom: 9px;
+        }
+
+        .hero p {
+            font-size: 12px;
+            color: #b7ac9d;
+            line-height: 1.7;
+            margin-bottom: 0;
+            max-width: 460px;
+        }
+
+        .hero-art {
+            width: 120px;
+            height: 120px;
+            flex: 0 0 120px;
+            border-radius: 50%;
+            border: 1px solid #7d503a;
+            background: #3c2b20;
+            display: grid;
+            place-items: center;
+            font-size: 61px;
+            box-shadow: 0 0 0 12px #ffffff05, 0 0 0 24px #ffffff03;
+        }
+
+        /* Overview cards */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 15px;
+            margin: 22px 0;
+        }
+
+        .stat-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 19px;
+            min-width: 0;
+        }
+
+        .stat-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .stat-icon {
+            width: 34px;
+            height: 34px;
+            display: grid;
+            place-items: center;
+            border-radius: 10px;
+            background: #30251f;
+            font-size: 16px;
+        }
+
+        .stat-value {
+            font-family: 'Manrope', sans-serif;
+            font-size: 29px;
+            line-height: 1.2;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .stat-foot {
+            color: #85867b;
+            font-size: 10px;
+            margin-top: 7px;
+        }
+
+        /* Menu table */
+
+        .menu-panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 21px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .panel-title {
+            font-family: 'Manrope', sans-serif;
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: -.4px;
+            margin-bottom: 5px;
+        }
+
+        .panel-subtitle {
+            color: var(--muted);
+            font-size: 11px;
+            margin: 0;
+        }
+
+        .panel-tools {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-box {
+            width: 220px;
+            max-width: 100%;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            background: #141511;
+            border: 1px solid #37382f;
+            border-radius: 9px;
+            outline: none;
+            padding: 11px 12px 11px 35px;
+            color: var(--text);
+            font-size: 11px;
+        }
+
+        .search-box input:focus {
+            border-color: #b84a32;
+        }
+
+        .search-box input::placeholder {
+            color: #77786e;
+        }
+
+        .search-symbol {
+            position: absolute;
+            left: 12px;
+            top: 9px;
+            color: var(--muted);
+            font-size: 15px;
+            pointer-events: none;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #20211c;
+        }
+
+        th {
+            padding: 14px 19px;
+            color: #9b9c90;
+            text-align: left;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 9px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 17px 19px;
+            border-bottom: 1px solid #2b2c25;
+            color: #e7e4dc;
+            font-size: 12px;
+            vertical-align: middle;
+        }
+
+        tbody tr {
+            transition: background .18s;
+        }
+
+        tbody tr:hover {
+            background: #23241e;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .dish {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 155px;
+        }
+
+        .dish-photo {
+            width: 40px;
+            height: 40px;
+            flex: 0 0 40px;
+            border-radius: 11px;
+            object-fit: cover;
+        }
+
+        .dish-symbol {
+            width: 40px;
+            height: 40px;
+            flex: 0 0 40px;
+            border: 1px solid #3a3429;
+            background: #29241d;
+            border-radius: 11px;
+            display: grid;
+            place-items: center;
+            font-size: 21px;
+        }
+
+        .dish-name {
+            color: #f4f0e8;
+            font-weight: 700;
+            font-size: 12px;
+            max-width: 190px;
+            overflow-wrap: anywhere;
+        }
+
+        .dish-caption {
+            font-size: 10px;
+            color: #8c8d82;
+            margin-top: 4px;
+        }
+
+        .category {
+            display: inline-block;
+            padding: 6px 9px;
+            background: #2c2b23;
+            border: 1px solid #3c3a30;
+            border-radius: 7px;
+            color: #d4c5aa;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .description {
+            color: #9d9e93;
+            max-width: 200px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .price {
+            color: #f1d0a3;
+            font-family: 'Manrope', sans-serif;
+            font-weight: 800;
+            white-space: nowrap;
+            font-size: 13px;
+        }
+
+        .availability {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 9px;
+            border-radius: 7px;
+            font-size: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .availability::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .available {
+            color: var(--green);
+            background: #203127;
+            border: 1px solid #2c4935;
+        }
+
+        .unavailable {
+            color: var(--red);
+            background: #382622;
+            border: 1px solid #52312a;
+        }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .actions form {
+            margin: 0;
+        }
+
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid #3b3c33;
+            font-size: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .edit-btn {
+            color: #e8d9c4;
+            background: #2a2b24;
+        }
+
+        .edit-btn:hover {
+            background: #3a3b31;
+        }
+
+        .delete-btn {
+            color: #ff9988;
+            background: #34221e;
+            border-color: #4a2d26;
+        }
+
+        .delete-btn:hover {
+            background: #482720;
+        }
+
+        .empty {
+            padding: 65px 20px;
+            text-align: center;
+        }
+
+        .empty-icon {
+            width: 65px;
+            height: 65px;
+            margin: 0 auto 18px;
+            display: grid;
+            place-items: center;
+            border-radius: 20px;
+            background: #30251f;
+            font-size: 30px;
+        }
+
+        .empty h3 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 19px;
+            margin-bottom: 8px;
+        }
+
+        .empty p {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.7;
+            margin-bottom: 20px;
+        }
+
+        .no-results {
+            display: none;
+            padding: 30px 20px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .panel-footer {
+            padding: 15px 22px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            color: #898a7f;
+            font-size: 10px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 23px;
+            color: #c8c1b3;
+            font-size: 12px;
+            font-weight: 600;
+            transition: color .2s;
+        }
+
+        .back-link:hover {
+            color: #ff795e;
+        }
+
+        .footer {
+            margin-top: 33px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            color: #74756b;
+            font-size: 10px;
+        }
+
+        /* Responsive */
+
+        @media (max-width: 1100px) {
+            .app {
+                grid-template-columns: 205px minmax(0, 1fr);
+            }
+
+            .main {
+                padding: 0 23px 30px;
+            }
+
+            .stats {
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 15px;
+            }
+
+            .panel-header {
+                padding: 18px;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .app {
+                display: block;
+            }
+
+            .sidebar {
+                min-height: auto;
+                padding: 15px;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .brand {
+                padding: 0 5px 15px;
+            }
+
+            .nav-label,
+            .sidebar-bottom {
+                display: none;
+            }
+
+            .sidebar nav {
+                display: flex;
+                gap: 6px;
+                overflow-x: auto;
+                padding-bottom: 3px;
+            }
+
+            .nav-link {
+                margin: 0;
+                padding: 10px 12px;
+                flex: 0 0 auto;
+                font-size: 11px;
+            }
+
+            .nav-icon {
+                font-size: 14px;
+                width: auto;
+            }
+
+            .main {
+                padding: 0 16px 25px;
+            }
+
+            .topbar {
+                min-height: 65px;
+            }
+
+            .page-heading {
+                padding: 27px 0 21px;
+            }
+
+            .hero {
+                min-height: auto;
+                padding: 23px;
+            }
+
+            .hero-art {
+                width: 80px;
+                height: 80px;
+                flex-basis: 80px;
+                font-size: 40px;
+            }
+
+            .stats {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+
+            .stat-card {
+                padding: 12px;
+            }
+
+            .stat-value {
+                font-size: 24px;
+            }
+
+            .stat-icon {
+                width: 29px;
+                height: 29px;
+            }
+
+            .panel-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .panel-tools,
+            .search-box {
+                width: 100%;
+            }
+
+            .panel-tools .btn {
+                flex: 0 0 auto;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .top-right .status-pill {
+                display: none;
+            }
+
+            .hero-art {
+                display: none;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .stat-card {
+                padding: 16px;
+            }
+
+            .stat-top {
+                margin-bottom: 8px;
+            }
+
+            .stat-value {
+                font-size: 26px;
+            }
+
+            .page-heading {
+                align-items: stretch;
+            }
+
+            .page-heading > .btn {
+                width: 100%;
+            }
+
+            .footer {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="app">
+
+    <aside class="sidebar">
+        <a href="/" class="brand">
+            <div class="brand-icon">✳</div>
+            <div>
+                <div class="brand-name">RestoManager</div>
+                <div class="brand-sub">Restaurant POS</div>
+            </div>
+        </a>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <nav>
+            <a class="nav-link" href="/">
+                <span class="nav-icon">▦</span> Dashboard
+            </a>
+
+            <a class="nav-link active" href="{% url 'menu_list' %}">
+                <span class="nav-icon">♨</span> Menu Management
+            </a>
+
+            <a class="nav-link" href="{% url 'order_list' %}">
+                <span class="nav-icon">▤</span> Orders
+            </a>
+
+            <a class="nav-link" href="{% url 'table_list' %}">
+                <span class="nav-icon">▦</span> Dining Tables
+            </a>
+        </nav>
+
+        <div class="nav-label">MANAGEMENT</div>
+
+        <nav>
+            <a class="nav-link" href="{% url 'category_list' %}">
+                <span class="nav-icon">◈</span> Categories
+            </a>
+
+
+            <a class="nav-link" href="/admin/">
+                <span class="nav-icon">⚙</span> Administration
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-note">
+                <strong>Restaurant workspace</strong>
+                <p>Manage your menu, update dishes and keep your restaurant running smoothly.</p>
+                <a href="/" class="admin-link">← Back to dashboard</a>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div class="breadcrumb">Workspace&nbsp; / &nbsp;<span>Menu Management</span></div>
+
+            <div class="top-right">
+                <div class="status-pill">
+                    <span class="status-dot"></span>
+                    Management workspace
+                </div>
+                <div class="avatar">RM</div>
+            </div>
+        </header>
+
+        <div class="page">
+
+            <section class="page-heading">
+                <div>
+                    <div class="eyebrow">YOUR RESTAURANT · MENU</div>
+                    <h1>Menu Management<span style="color: var(--accent);">.</span></h1>
+                    <p class="subtitle">
+                        Every dish, every detail — manage your menu in one place.
+                    </p>
+                </div>
+
+                <a class="btn btn-primary" href="{% url 'add_menu_item' %}">
+                    <span style="font-size: 17px;">+</span> Add Menu Item
+                </a>
+            </section>
+
+            <section class="hero">
+                <div class="hero-content">
+                    <div class="hero-tag">✦ &nbsp; THE MENU STUDIO</div>
+                    <h2>Good food starts with a great menu.</h2>
+                    <p>
+                        Keep your dishes organised, your pricing accurate,
+                        and your availability up to date — all from one workspace.
+                    </p>
+                </div>
+
+                <div class="hero-art" aria-hidden="true">🍽️</div>
+            </section>
+
+            <section class="stats" aria-label="Menu overview">
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-label">Total menu items</span>
+                        <span class="stat-icon">🍴</span>
+                    </div>
+                    <div class="stat-value">{{ menu_items|length }}</div>
+                    <div class="stat-foot">Dishes in your menu</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-label">Available dishes</span>
+                        <span class="stat-icon">✓</span>
+                    </div>
+                    <div class="stat-value" id="availableCount">—</div>
+                    <div class="stat-foot">Currently marked available</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-label">Unavailable dishes</span>
+                        <span class="stat-icon">◷</span>
+                    </div>
+                    <div class="stat-value" id="unavailableCount">—</div>
+                    <div class="stat-foot">Currently marked unavailable</div>
+                </div>
+            </section>
+
+            <section class="menu-panel">
+                <div class="panel-header">
+                    <div>
+                        <div class="panel-title">Your Menu</div>
+                        <p class="panel-subtitle">Manage dishes, pricing and availability.</p>
+                    </div>
+
+                    <div class="panel-tools">
+                        <label class="search-box">
+                            <span class="search-symbol">⌕</span>
+                            <input
+                                type="search"
+                                id="menuSearch"
+                                placeholder="Search dishes or categories..."
+                                aria-label="Search menu items"
+                            >
+                        </label>
+
+                        <a class="btn btn-secondary" href="{% url 'add_menu_item' %}">
+                            + Add dish
+                        </a>
+                    </div>
+                </div>
+
+                {% if menu_items %}
+                    <div class="table-wrap">
+                        <table id="menuTable">
+                            <thead>
+                                <tr>
+                                    <th>Dish</th>
+                                    <th>Category</th>
+                                    <th>Description</th>
+                                    <th>Price</th>
+                                    <th>Availability</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for item in menu_items %}
+                                <tr
+                                    data-search="{{ item.name|lower }} {{ item.category.name|lower }} {{ item.description|default:''|lower }}"
+                                    data-available="{{ item.is_available|yesno:'yes,no' }}"
+                                >
+                                    <td>
+                                        <div class="dish">
+                                            {% if item.image %}
+                                            <img class="dish-photo" src="{{ item.image.url }}" alt="{{ item.name }}">
+                                            {% else %}
+                                            <div class="dish-symbol" aria-hidden="true">🍲</div>
+                                            {% endif %}
+                                            <div>
+                                                <div class="dish-name">{{ item.name }}</div>
+                                                <div class="dish-caption">Menu item #{{ item.id }}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <span class="category">{{ item.category.name }}</span>
+                                    </td>
+
+                                    <td>
+                                        <div class="description">
+                                            {{ item.description|default:"No description added" }}
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <span class="price">₹{{ item.price|floatformat:2 }}</span>
+                                    </td>
+
+                                    <td>
+                                        {% if item.is_available %}
+                                            <span class="availability available">Available</span>
+                                        {% else %}
+                                            <span class="availability unavailable">Unavailable</span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        <div class="actions">
+                                            <a
+                                                class="action-btn edit-btn"
+                                                href="{% url 'edit_menu_item' item.id %}"
+                                                aria-label="Edit {{ item.name }}"
+                                            >✎ Edit</a>
+
+                                            <form
+                                                method="POST"
+                                                action="{% url 'delete_menu_item' item.id %}"
+                                                onsubmit="return confirm('Are you sure you want to delete {{ item.name|escapejs }}?');"
+                                            >
+                                                {% csrf_token %}
+                                                <button
+                                                    class="action-btn delete-btn"
+                                                    type="submit"
+                                                    aria-label="Delete {{ item.name }}"
+                                                >⌫ Delete</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="no-results" id="noResults">
+                        No matching dishes found. Try a different search.
+                    </div>
+
+                    <div class="panel-footer">
+                        <span>Showing <strong id="visibleCount">{{ menu_items|length }}</strong> of {{ menu_items|length }} menu items</span>
+                        <span>RestoManager · Menu workspace</span>
+                    </div>
+
+                {% else %}
+                    <div class="empty">
+                        <div class="empty-icon">🍽️</div>
+                        <h3>Your menu is waiting.</h3>
+                        <p>
+                            You haven't added any dishes yet.<br>
+                            Add your first menu item to get started.
+                        </p>
+                        <a class="btn btn-primary" href="{% url 'add_menu_item' %}">
+                            + Add your first dish
+                        </a>
+                    </div>
+                {% endif %}
+            </section>
+
+            <a class="back-link" href="/">
+                <span>←</span> Back to Dashboard
+            </a>
+
+            <footer class="footer">
+                <span>© 2026 RestoManager · Restaurant Management System</span>
+                <span>Made for better restaurant operations.</span>
+            </footer>
+
+        </div>
+    </main>
+</div>
+
+<script>
+    (function () {
+        const searchInput = document.getElementById("menuSearch");
+        const table = document.getElementById("menuTable");
+        const noResults = document.getElementById("noResults");
+        const visibleCount = document.getElementById("visibleCount");
+        const availableCount = document.getElementById("availableCount");
+        const unavailableCount = document.getElementById("unavailableCount");
+
+        if (!table) {
+            if (availableCount) availableCount.textContent = "0";
+            if (unavailableCount) unavailableCount.textContent = "0";
+            return;
+        }
+
+        const rows = Array.from(table.querySelectorAll("tbody tr"));
+
+        let available = 0;
+        let unavailable = 0;
+
+        rows.forEach(function (row) {
+            if (row.dataset.available === "yes") {
+                available++;
+            } else {
+                unavailable++;
+            }
+        });
+
+        availableCount.textContent = available;
+        unavailableCount.textContent = unavailable;
+
+        searchInput.addEventListener("input", function () {
+            const query = searchInput.value.trim().toLowerCase();
+            let visible = 0;
+
+            rows.forEach(function (row) {
+                const searchableText = row.dataset.search || "";
+                const matches = searchableText.includes(query);
+
+                row.style.display = matches ? "" : "none";
+
+                if (matches) {
+                    visible++;
+                }
+            });
+
+            visibleCount.textContent = visible;
+            noResults.style.display = visible === 0 ? "block" : "none";
+            table.style.display = visible === 0 ? "none" : "table";
+        });
+    })();
+</script>
+
+</body>
+</html>
+
